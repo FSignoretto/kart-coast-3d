@@ -213,6 +213,7 @@
 <script src="./orc_data.js"></script>
 <script src="./sabre_data.js"></script>
 <script src="./warthog_data.js"></script>
+<script src="./bigheaver_data.js"></script>
 <script src="./sky_data.js"></script>
 
 <script type="importmap">
@@ -269,7 +270,7 @@ let selectedCarKey = 'sabre';
 
 const CAR_SPECS = {
   sabre:     { name: 'Sabre',      color: 0x3b6b8c, accent: 0xf59e0b, rotY: 0 },
-  bigheaver: { name: 'Big Heaver', color: 0x8b3a1a, accent: 0xe2e8f0, rotY: 0 },
+  bigheaver: { name: 'Big Heaver', color: 0x8b3a1a, accent: 0xe2e8f0, rotY: -Math.PI },
   orc:       { name: 'Orc',        color: 0xb91c1c, accent: 0xcbd5e1, rotY: 0 },
   warthog:   { name: 'Warthog',    color: 0x0284c7, accent: 0xe0f2fe, rotY: -Math.PI / 2 }
 };
