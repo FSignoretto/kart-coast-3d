@@ -67,12 +67,7 @@
   }
   .car-btn:hover { transform: translateY(-2px); border-color: #93c5fd; }
   .car-btn.active { border-color: #fde047; background: #1d4e78; color: #fde047; box-shadow: 0 0 12px rgba(253, 224, 71, 0.25); }
-  .car-thumb-wrap {
-    width: 100%; height: 72px; border-radius: 8px; overflow: hidden;
-    display: flex; align-items: center; justify-content: center;
-    background: radial-gradient(circle at 50% 60%, rgba(255, 220, 160, 0.18), rgba(7, 20, 36, 0.35));
-  }
-  .car-thumb { width: 100%; height: 100%; display: block; object-fit: contain; }
+  .car-thumb { width: 100%; height: 68px; display: block; border-radius: 8px; background: radial-gradient(circle at 50% 62%, rgba(255,255,255,0.14), rgba(0,0,0,0.22)); }
   .car-name { font-size: 13px; font-weight: 900; }
   .car-tag { font-size: 10px; color: #94a3b8; }
   .car-btn.active .car-tag { color: #fef08a; }
@@ -160,22 +155,22 @@
     <div class="section-label">Selecione seu Carro</div>
     <div class="car-grid">
       <button class="car-btn active" data-car="sabre">
-        <div class="car-thumb-wrap"><canvas class="car-thumb" data-thumb="sabre" width="240" height="144"></canvas></div>
+        <canvas class="car-thumb" data-thumb="sabre" width="200" height="136"></canvas>
         <div class="car-name">Sabre</div>
         <div class="car-tag">Clássico Aero</div>
       </button>
       <button class="car-btn" data-car="bigheaver">
-        <div class="car-thumb-wrap"><canvas class="car-thumb" data-thumb="bigheaver" width="240" height="144"></canvas></div>
+        <canvas class="car-thumb" data-thumb="bigheaver" width="200" height="136"></canvas>
         <div class="car-name">Big Heaver</div>
         <div class="car-tag">Muscle Enferrujado</div>
       </button>
       <button class="car-btn" data-car="orc">
-        <div class="car-thumb-wrap"><canvas class="car-thumb" data-thumb="orc" width="240" height="144"></canvas></div>
+        <canvas class="car-thumb" data-thumb="orc" width="200" height="136"></canvas>
         <div class="car-name">Orc</div>
         <div class="car-tag">Buggy Cunhado</div>
       </button>
       <button class="car-btn" data-car="warthog">
-        <div class="car-thumb-wrap"><canvas class="car-thumb" data-thumb="warthog" width="240" height="144"></canvas></div>
+        <canvas class="car-thumb" data-thumb="warthog" width="200" height="136"></canvas>
         <div class="car-name">Warthog</div>
         <div class="car-tag">Protótipo Laranja</div>
       </button>
@@ -219,7 +214,7 @@
 <script src="./orc_data.js"></script>
 <script src="./sabre_data.js"></script>
 <script src="./warthog_data.js"></script>
-<script src="./bigheaver_data.js"></script>
+<!-- <script src="./bigheaver_data.js"></script> -->
 
 <script type="importmap">
 {
@@ -275,7 +270,7 @@ let selectedCarKey = 'sabre';
 
 const CAR_SPECS = {
   sabre:     { name: 'Sabre',      color: 0x3b6b8c, accent: 0xf59e0b, rotY: 0 },
-  bigheaver: { name: 'Big Heaver', color: 0x8b3a1a, accent: 0xe2e8f0, rotY: -Math.PI },
+  bigheaver: { name: 'Big Heaver', color: 0x8b3a1a, accent: 0xe2e8f0, rotY: 0 },
   orc:       { name: 'Orc',        color: 0xb91c1c, accent: 0xcbd5e1, rotY: 0 },
   warthog:   { name: 'Warthog',    color: 0x0284c7, accent: 0xe0f2fe, rotY: -Math.PI / 2 }
 };
@@ -435,11 +430,6 @@ function createRoadTextures() {
     ctx.fillRect(x, 0, 34, 512);
     bctx.fillRect(x, 0, 34, 512);
   });
-
-  ctx.fillStyle = 'rgba(255, 224, 168, 0.28)';
-  for (let y = 0; y < 512; y += 96) {
-    ctx.fillRect(250, y, 12, 44);
-  }
 
   for (let i = 0; i < 8500; i++) {
     const x = Math.random() * 512;
@@ -697,8 +687,6 @@ function rebuildTrackGeometry() {
   }
   trackCurve = new THREE.CatmullRomCurve3(trackPoints, true, 'catmullrom', 0.45);
   buildRibbon(-HALF_W, HALF_W, roadMat, 0.05, 28);
-  buildRibbon(-HALF_W - 1.35, -HALF_W + 0.55, curbMat, 0.12, 90);
-  buildRibbon(HALF_W - 0.55, HALF_W + 1.35, curbMat, 0.12, 90);
   buildRibbon(-HALF_W - EMBANKMENT_W, -HALF_W, embankmentMat, 0.02, 1, 'ground');
   buildRibbon(HALF_W, HALF_W + EMBANKMENT_W, embankmentMat, 0.02, 1, 'ground');
 
@@ -721,18 +709,6 @@ function rebuildTrackGeometry() {
     m.rotation.x = -Math.PI / 2 - Math.asin(THREE.MathUtils.clamp(f.fullTan.y, -0.5, 0.5));
     trackMeshesGroup.add(m);
   });
-
-  for (let i = 0; i < 110; i++) {
-    const t = i / 110;
-    for (const s of [-1, 1]) {
-      const f = getTrackFrame(t, s * (HALF_W + 3.4));
-      const barrel = new THREE.Mesh(rustBarrelGeo, rustBarrierMat);
-      barrel.position.set(f.pos.x, f.center.y + 1.0, f.pos.z);
-      barrel.castShadow = true;
-      barrel.receiveShadow = true;
-      trackMeshesGroup.add(barrel);
-    }
-  }
 
   const fStart = getTrackFrame(0, 0);
   archGroup.position.copy(fStart.center);
@@ -1213,22 +1189,13 @@ loadEmbeddedBase64GLBs();
 setPlayerCarModel(selectedCarKey);
 rebuildRivalModels();
 
-/* -------- Miniaturas 3D Giratórias nos Botões (Shared Offscreen WebGLRenderer) -------- */
-const THUMB_W = 240;
-const THUMB_H = 144;
-const thumbRenderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'default' });
-thumbRenderer.setSize(THUMB_W, THUMB_H, false);
-thumbRenderer.setClearColor(0x000000, 0);
-thumbRenderer.toneMapping = THREE.ACESFilmicToneMapping;
-thumbRenderer.toneMappingExposure = 1.08;
+/* -------- Miniaturas 3D Giratórias (Seletor de Carros) -------- */
+const THUMB_W = 200;
+const THUMB_H = 136;
+const thumbEntries = [];
+let thumbRenderer = null;
 
-const thumbCamera = new THREE.PerspectiveCamera(36, THUMB_W / THUMB_H, 0.1, 100);
-thumbCamera.position.set(0, 2.35, 6.2);
-thumbCamera.lookAt(0, 0.85, 0);
-
-const thumbItems = [];
-
-function createProceduralPreviewModel(colorHex, accentHex) {
+function createProceduralThumbModel(colorHex, accentHex) {
   const model = new THREE.Group();
   const bodyTex = createWeatheredBodyTextures(colorHex, accentHex);
   const bodyMat = new THREE.MeshStandardMaterial({ map: bodyTex.map, bumpMap: bodyTex.bump, bumpScale: 0.08, roughness: 0.36, metalness: 0.58 });
@@ -1264,23 +1231,39 @@ function createProceduralPreviewModel(colorHex, accentHex) {
 }
 
 function initCarThumbnails() {
-  CAR_KEYS.forEach((carKey, idx) => {
-    const canvas2d = document.querySelector(`.car-thumb[data-thumb="${carKey}"]`);
-    if (!canvas2d) return;
-    const ctx2d = canvas2d.getContext('2d');
-    const spec = CAR_SPECS[carKey];
+  try {
+    thumbRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+    thumbRenderer.setSize(THUMB_W, THUMB_H, false);
+    thumbRenderer.setClearColor(0x000000, 0);
+    thumbRenderer.toneMapping = THREE.ACESFilmicToneMapping;
+    thumbRenderer.toneMappingExposure = 1.05;
+  } catch (e) {
+    console.warn('Thumbnail WebGL renderer indisponível:', e);
+    return;
+  }
 
+  document.querySelectorAll('.car-thumb').forEach((canvasEl, idx) => {
+    const carKey = canvasEl.dataset.thumb;
+    const spec = CAR_SPECS[carKey];
+    if (!spec) return;
+
+    const ctx2d = canvasEl.getContext('2d');
     const tScene = new THREE.Scene();
-    tScene.add(new THREE.HemisphereLight(0xffe7c2, 0x6b3f1d, 1.35));
+    const tCam = new THREE.PerspectiveCamera(34, THUMB_W / THUMB_H, 0.1, 100);
+    tCam.position.set(4.9, 2.75, 5.6);
+    tCam.lookAt(0, 0.95, 0);
+
+    tScene.add(new THREE.HemisphereLight(0xfff1d6, 0x3b2a1a, 1.35));
     const keyLight = new THREE.DirectionalLight(0xffdca0, 2.4);
-    keyLight.position.set(4, 7, 6);
+    keyLight.position.set(5, 8, 6);
     tScene.add(keyLight);
-    const rimLight = new THREE.DirectionalLight(0x93c5fd, 0.85);
-    rimLight.position.set(-5, 3, -4);
+
+    const rimLight = new THREE.DirectionalLight(0x7dd3fc, 0.95);
+    rimLight.position.set(-5, 4, -5);
     tScene.add(rimLight);
 
     const pivot = new THREE.Group();
-    pivot.rotation.y = -0.55 - idx * 0.35;
+    pivot.rotation.y = idx * 0.55;
     tScene.add(pivot);
 
     const glbBuffer = customGLBBuffers[carKey];
@@ -1291,13 +1274,13 @@ function initCarThumbnails() {
           '',
           (gltf) => {
             const glbRoot = gltf.scene;
-            const rotY = (spec && spec.rotY) || 0;
+            const rotY = spec.rotY || 0;
             if (rotY !== 0) glbRoot.rotation.y = rotY;
             const box = new THREE.Box3().setFromObject(glbRoot);
             const size = new THREE.Vector3();
             box.getSize(size);
             const maxDim = Math.max(size.x, size.y, size.z, 0.001);
-            glbRoot.scale.setScalar(4.4 / maxDim);
+            glbRoot.scale.setScalar(4.8 / maxDim);
             const scaledBox = new THREE.Box3().setFromObject(glbRoot);
             const center = new THREE.Vector3();
             scaledBox.getCenter(center);
@@ -1306,29 +1289,33 @@ function initCarThumbnails() {
             glbRoot.position.y -= scaledBox.min.y;
             pivot.add(glbRoot);
           },
-          () => pivot.add(createProceduralPreviewModel(spec.color, spec.accent))
+          () => {
+            pivot.add(createProceduralThumbModel(spec.color, spec.accent));
+          }
         );
-      } catch (e) {
-        pivot.add(createProceduralPreviewModel(spec.color, spec.accent));
+      } catch (err) {
+        pivot.add(createProceduralThumbModel(spec.color, spec.accent));
       }
     } else {
-      pivot.add(createProceduralPreviewModel(spec.color, spec.accent));
+      pivot.add(createProceduralThumbModel(spec.color, spec.accent));
     }
 
-    thumbItems.push({ scene: tScene, pivot, ctx2d, canvas2d });
+    thumbEntries.push({ canvasEl, ctx2d, scene: tScene, camera: tCam, pivot });
   });
 }
 
-function renderCarThumbnails(dt) {
+function updateCarThumbnails(dt) {
+  if (!thumbRenderer || thumbEntries.length === 0) return;
   const startEl = document.getElementById('start');
-  if (!startEl || startEl.style.display === 'none' || started || editorMode) return;
-  for (let i = 0; i < thumbItems.length; i++) {
-    const item = thumbItems[i];
-    // Girar no sentido horário (visto de cima)
-    item.pivot.rotation.y -= dt * 0.9;
-    thumbRenderer.render(item.scene, thumbCamera);
-    item.ctx2d.clearRect(0, 0, item.canvas2d.width, item.canvas2d.height);
-    item.ctx2d.drawImage(thumbRenderer.domElement, 0, 0, item.canvas2d.width, item.canvas2d.height);
+  if (!startEl || startEl.style.display === 'none') return;
+
+  for (let i = 0; i < thumbEntries.length; i++) {
+    const entry = thumbEntries[i];
+    // Sentido horário visto de cima (diminui rotation.y)
+    entry.pivot.rotation.y -= dt * 1.1;
+    thumbRenderer.render(entry.scene, entry.camera);
+    entry.ctx2d.clearRect(0, 0, entry.canvasEl.width, entry.canvasEl.height);
+    entry.ctx2d.drawImage(thumbRenderer.domElement, 0, 0, entry.canvasEl.width, entry.canvasEl.height);
   }
 }
 
@@ -1650,7 +1637,7 @@ function animate() {
   requestAnimationFrame(animate);
   const dt = Math.min(clock.getDelta(), 0.045);
 
-  renderCarThumbnails(dt);
+  updateCarThumbnails(dt);
 
   boostPadTex.offset.y += dt * 1.4;
   slowPadTex.offset.y -= dt * 1.1;
