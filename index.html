@@ -2747,9 +2747,9 @@ function animate() {
   pf.pos.y = pInfo.y;
   const isBoosting = p.superBoostTimer > 0 || p.boostTimer > 0;
   const isStopped = p.speed < 0.001;
-  let camDist = -6.8, camHeight = 3.1, targetFov = 51;
-  if (isStopped) { camDist = -6.0; camHeight = 2.9; targetFov = 50; }
-  else if (isBoosting) { camDist = -7.5; camHeight = 3.3; targetFov = 54; }
+  let camDist = -6.8, camHeight = 3.1, targetFov = 43;
+  if (isStopped) { camDist = -6.0; camHeight = 2.9; targetFov = 42; }
+  else if (isBoosting) { camDist = -7.5; camHeight = 3.3; targetFov = 44; }
 
   const camTargetPos = pf.pos.clone().addScaledVector(pf.tan, camDist).add(new THREE.Vector3(0, camHeight, 0));
   const minCamTerrainY = getTerrainHeightAt(camTargetPos.x, camTargetPos.z, currentStage) + 2.4;
