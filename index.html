@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Kart Coast 3D — Deserto Powerslide (v14)</title>
+<title>Kart Coast 3D — Deserto Powerslide (v15)</title>
 <style>
   :root { font-family: 'Segoe UI', Arial, sans-serif; color: #fff; }
   * { box-sizing: border-box; user-select: none; }
@@ -159,7 +159,7 @@
 <div id="start" class="overlay">
   <div class="box">
     <h1>KART COAST 3D</h1>
-    <p>v14 — Deserto Pós-Apocalíptico (Powerslide Style) • Escolha seu modelo 3D e a dificuldade.</p>
+    <p>v15 — Deserto Pós-Apocalíptico (Powerslide Style) • Escolha seu modelo 3D e a dificuldade.</p>
 
     <div class="section-label">Selecione seu Carro</div>
     <div class="car-grid">
@@ -180,7 +180,7 @@
       </button>
       <button class="car-btn" data-car="warthog">
         <div class="car-swatch" style="background: linear-gradient(90deg,#0284c7,#e0f2fe);"></div>
-        <div class="car-name">warthog</div>
+        <div class="car-name">Warthog</div>
         <div class="car-tag">Protótipo Laranja</div>
       </button>
     </div>
@@ -225,13 +225,12 @@
   </div>
 </div>
 
-<!-- Carrega o Base64 externo do Orc sem erro de CORS no duplo clique -->
+<!-- Carrega os Base64 externos sem erro de CORS no duplo clique -->
 <script src="./orc_data.js"></script>
 <script src="./sabre_data.js"></script>
 <script src="./warthog_data.js"></script>
-<!--
-<script src="./bigheaver_data.js"></script>
--->
+<!-- <script src="./bigheaver_data.js"></script> -->
+
 <script type="importmap">
 {
   "imports": {
@@ -265,7 +264,7 @@ function loadEmbeddedBase64GLBs() {
     sabre: window.SABRE_B64 || '',
     bigheaver: window.BIGHEAVER_B64 || '',
     orc: window.ORC_B64 || '',
-    warthog: window.warthog_B64 || ''
+    warthog: window.WARTHOG_B64 || window.warthog_B64 || ''
   };
 
   Object.entries(sourceMap).forEach(([carKey, b64]) => {
@@ -288,7 +287,7 @@ const CAR_SPECS = {
   sabre:     { name: 'Sabre',      color: 0x3b6b8c, accent: 0xf59e0b },
   bigheaver: { name: 'Big Heaver', color: 0x8b3a1a, accent: 0xe2e8f0 },
   orc:       { name: 'Orc',        color: 0xb91c1c, accent: 0xcbd5e1 },
-  warthog:  { name: 'warthog',   color: 0x0284c7, accent: 0xe0f2fe }
+  warthog:   { name: 'Warthog',    color: 0x0284c7, accent: 0xe0f2fe }
 };
 
 const DIFFS = {
@@ -491,7 +490,7 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xd69658);
 scene.fog = new THREE.Fog(0xcf8c4d, 260, 1700);
 
-const camera = new THREE.PerspectiveCamera(56, innerWidth / innerHeight, 0.5, 3200);
+const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.5, 3200);
 let renderer;
 try {
   renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'default' });
@@ -1194,26 +1193,11 @@ function setPlayerCarModel(carKey) {
   playerKart.model.add(playerAura.group);
   positionKartObject(playerKart, p.t || 0.002, p.lane || 0, 0, 0);
 }
-/*
-loadAllGLBsFromDB()
-  .then(() => loadDefaultGLBModels())
-  .then(() => loadBase64TextFile('orc', './orc.b64'))
-  .then(() => {
-    loadEmbeddedBase64GLBs();
-    setPlayerCarModel(selectedCarKey);
-    rebuildRivalModels();
-    updateGLBStatusLabel();
-  });
-*/
-
-loadEmbeddedBase64GLBs();
-setPlayerCarModel(selectedCarKey);
-rebuildRivalModels();
 
 const rivals = [
   { key: 'bigheaver', name: 'Big Heaver', obj: makeKart(0x8b3a1a, 0xe2e8f0, 'bigheaver'), t: 0.008, lane: -5.5, baseSpeed: 0.00040, lap: 1, laneTarget: -5.5, laneTimer: 2, lapStart: 0, bestLap: null, finishTime: null, knockTimer: 0, knockDir: 1, knockSpin: 0 },
   { key: 'orc',       name: 'Orc',        obj: makeKart(0xb91c1c, 0xcbd5e1, 'orc'),       t: 0.005, lane:  5.5, baseSpeed: 0.00041, lap: 1, laneTarget:  5.5, laneTimer: 2.5, lapStart: 0, bestLap: null, finishTime: null, knockTimer: 0, knockDir: 1, knockSpin: 0 },
-  { key: 'warthog',  name: 'warthog',   obj: makeKart(0x0284c7, 0xe0f2fe, 'warthog'),  t: 0.011, lane:  0.0, baseSpeed: 0.00045, lap: 1, laneTarget:  0.0, laneTimer: 1.8, lapStart: 0, bestLap: null, finishTime: null, knockTimer: 0, knockDir: 1, knockSpin: 0 }
+  { key: 'warthog',   name: 'Warthog',    obj: makeKart(0x0284c7, 0xe0f2fe, 'warthog'),   t: 0.011, lane:  0.0, baseSpeed: 0.00045, lap: 1, laneTarget:  0.0, laneTimer: 1.8, lapStart: 0, bestLap: null, finishTime: null, knockTimer: 0, knockDir: 1, knockSpin: 0 }
 ];
 
 function rebuildRivalModels() {
@@ -1224,6 +1208,11 @@ function rebuildRivalModels() {
     positionKartObject(r.obj, r.t, r.lane, 0, 0);
   });
 }
+
+// Carrega os modelos Base64 via JS após playerKart, rivals e rebuildRivalModels existirem
+loadEmbeddedBase64GLBs();
+setPlayerCarModel(selectedCarKey);
+rebuildRivalModels();
 
 /* -------- Partículas -------- */
 const sparks = [];
@@ -1906,12 +1895,30 @@ function animate() {
   const pInfo = getSurfaceInfo(p.t, p.lane);
   const pf = pInfo.f;
   pf.pos.y = pInfo.y;
-  const camTargetPos = pf.pos.clone().addScaledVector(pf.tan, -8.2).add(new THREE.Vector3(0, 3.8, 0));
+
+  const isBoosting = p.superBoostTimer > 0 || p.boostTimer > 0;
+  const isStopped = p.speed < 0.001;
+
+  // Parado: mais perto | Normal e Drift: iguais | Boost e Super Boost: iguais e um pouco mais distantes
+  let camDist = -6.8;
+  let camHeight = 3.1;
+  let targetFov = 54;
+
+  if (isStopped) {
+    camDist = -6.0;
+    camHeight = 2.9;
+    targetFov = 50;
+  } else if (isBoosting) {
+    camDist = -7.5;
+    camHeight = 3.3;
+    targetFov = 58;
+  }
+
+  const camTargetPos = pf.pos.clone().addScaledVector(pf.tan, camDist).add(new THREE.Vector3(0, camHeight, 0));
   camera.position.lerp(camTargetPos, 0.16);
-  const targetFov = p.superBoostTimer > 0 ? 72 : (p.boostTimer > 0 ? 66 : 56);
   camera.fov += (targetFov - camera.fov) * 0.12;
   camera.updateProjectionMatrix();
-  camera.lookAt(pf.pos.clone().addScaledVector(pf.tan, 12).add(new THREE.Vector3(0, 1.5, 0)));
+  camera.lookAt(pf.pos.clone().addScaledVector(pf.tan, 12).add(new THREE.Vector3(0, 1.4, 0)));
 
   drawMinimap();
   renderer.render(scene, camera);
