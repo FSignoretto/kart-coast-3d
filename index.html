@@ -6,7 +6,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#09203a">
-<title>Kart Coast 3D — Deserto Powerslide (v18)</title>
+<title>Kart Coast 3D — Deserto Powerslide (v19)</title>
 <style>
   :root { font-family: 'Segoe UI', Arial, sans-serif; color: #fff; }
   * { box-sizing: border-box; user-select: none; }
@@ -172,7 +172,7 @@
 <div id="start" class="overlay">
   <div class="box">
     <h1>KART COAST 3D</h1>
-    <p>v18 — Deserto Pós-Apocalíptico (Powerslide Style) • Iluminação aprimorada • Escolha seu modelo 3D e a dificuldade.</p>
+    <p>v19 — Deserto Pós-Apocalíptico (Powerslide Style) • Iluminação balanceada e poeira dinâmica • Escolha seu modelo 3D e a dificuldade.</p>
 
     <div class="section-label">Selecione seu Carro</div>
     <div class="car-grid">
@@ -616,7 +616,7 @@ renderer.domElement.addEventListener('webglcontextlost', (e) => e.preventDefault
 document.body.appendChild(renderer.domElement);
 
 // Luz ambiente hemisférica mais clara e chão mais quente (areia refletindo luz)
-scene.add(new THREE.HemisphereLight(0xfff0d6, 0xb07a4a, 1.65));
+scene.add(new THREE.HemisphereLight(0xfff0d6, 0xb07a4a, 1.25));
 
 // Sol principal (um pouco menos contrastado para não estourar a diferença luz/sombra)
 const sun = new THREE.DirectionalLight(0xffdca0, 2.4);
@@ -629,7 +629,7 @@ sun.shadow.camera.far = 2000;
 scene.add(sun);
 
 // Luz de preenchimento (sem sombra) que acompanha a câmera para iluminar a traseira dos carros
-const camFillLight = new THREE.DirectionalLight(0xfff1dc, 1.35);
+const camFillLight = new THREE.DirectionalLight(0xfff1dc, 0.85);
 camFillLight.position.set(0, 10, -20);
 scene.add(camFillLight);
 scene.add(camFillLight.target);
@@ -1142,11 +1142,11 @@ function makeKart(colorHex, accentHex, modelType = 'sabre') {
   }
 
   const bodyTex = createWeatheredBodyTextures(colorHex, accentHex);
-  const bodyMat = new THREE.MeshStandardMaterial({ map: bodyTex.map, bumpMap: bodyTex.bump, bumpScale: 0.08, roughness: 0.45, metalness: 0.35 });
-  const accentMat = new THREE.MeshStandardMaterial({ color: accentHex, roughness: 0.4, metalness: 0.3 });
-  const canopyMat = new THREE.MeshStandardMaterial({ map: canopyTex, roughness: 0.15, metalness: 0.8 });
-  const chassisDarkMat = new THREE.MeshStandardMaterial({ color: 0x161b22, roughness: 0.65, metalness: 0.35 });
-  const metalMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.38, metalness: 0.65 });
+  const bodyMat = new THREE.MeshStandardMaterial({ map: bodyTex.map, bumpMap: bodyTex.bump, bumpScale: 0.08, roughness: 0.36, metalness: 0.58 });
+  const accentMat = new THREE.MeshStandardMaterial({ color: accentHex, roughness: 0.32, metalness: 0.38 });
+  const canopyMat = new THREE.MeshStandardMaterial({ map: canopyTex, roughness: 0.1, metalness: 0.9 });
+  const chassisDarkMat = new THREE.MeshStandardMaterial({ color: 0x161b22, roughness: 0.65, metalness: 0.4 });
+  const metalMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.32, metalness: 0.78 });
   const tireTreadMat = new THREE.MeshStandardMaterial({ map: tireTreadTex, roughness: 0.92 });
   const tireSideMat = new THREE.MeshStandardMaterial({ color: 0x0f1216, roughness: 0.9 });
 
@@ -1331,11 +1331,11 @@ let thumbRenderer = null;
 function createProceduralThumbModel(colorHex, accentHex) {
   const model = new THREE.Group();
   const bodyTex = createWeatheredBodyTextures(colorHex, accentHex);
-  const bodyMat = new THREE.MeshStandardMaterial({ map: bodyTex.map, bumpMap: bodyTex.bump, bumpScale: 0.08, roughness: 0.45, metalness: 0.35 });
-  const accentMat = new THREE.MeshStandardMaterial({ color: accentHex, roughness: 0.4, metalness: 0.3 });
-  const canopyMat = new THREE.MeshStandardMaterial({ map: canopyTex, roughness: 0.15, metalness: 0.8 });
-  const chassisDarkMat = new THREE.MeshStandardMaterial({ color: 0x161b22, roughness: 0.65, metalness: 0.35 });
-  const metalMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.38, metalness: 0.65 });
+  const bodyMat = new THREE.MeshStandardMaterial({ map: bodyTex.map, bumpMap: bodyTex.bump, bumpScale: 0.08, roughness: 0.36, metalness: 0.58 });
+  const accentMat = new THREE.MeshStandardMaterial({ color: accentHex, roughness: 0.32, metalness: 0.38 });
+  const canopyMat = new THREE.MeshStandardMaterial({ map: canopyTex, roughness: 0.1, metalness: 0.9 });
+  const chassisDarkMat = new THREE.MeshStandardMaterial({ color: 0x161b22, roughness: 0.65, metalness: 0.4 });
+  const metalMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.32, metalness: 0.78 });
   const tireTreadMat = new THREE.MeshStandardMaterial({ map: tireTreadTex, roughness: 0.92 });
   const tireSideMat = new THREE.MeshStandardMaterial({ color: 0x0f1216, roughness: 0.9 });
 
@@ -1794,7 +1794,7 @@ function animate() {
         playerAura.light.intensity = 0;
       }
 
-      if (p.speed > 0.008 && Math.random() < (isOffroad ? 0.55 : 0.22)) emitDust(playerKart);
+      if (p.speed > 0.008 && Math.random() < (isOffroad ? 0.65 : 0.42)) emitDust(playerKart);
       p.steer += (steerInput - p.steer) * Math.min(1, dt * 8);
 
       if (wantDrift && p.speed > 0.008 && (Math.abs(steerInput) > 0 || p.drifting)) {
