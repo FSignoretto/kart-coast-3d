@@ -2,8 +2,11 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Kart Coast 3D — Deserto Powerslide (v16)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#09203a">
+<title>Kart Coast 3D — Deserto Powerslide (v17)</title>
 <style>
   :root { font-family: 'Segoe UI', Arial, sans-serif; color: #fff; }
   * { box-sizing: border-box; user-select: none; }
@@ -38,31 +41,33 @@
   #message { position: absolute; left: 50%; top: 38%; transform: translate(-50%, -50%); font-size: 56px; font-weight: 1000; color: #ffe34d; text-align: center; -webkit-text-stroke: 2px #142840; white-space: pre-line; }
   #help { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); font-size: 12px; opacity: .92; text-align: center; }
 
-  #mute-btn { position: fixed; right: 18px; top: 14px; z-index: 10; pointer-events: auto; background: rgba(8, 28, 48, 0.85); color: #fff; border: 2px solid #9bd8ff; border-radius: 10px; padding: 6px 12px; font-weight: 800; cursor: pointer; }
+  #top-controls { position: fixed; right: 18px; top: 14px; z-index: 30; display: flex; gap: 8px; }
+  .top-btn { pointer-events: auto; background: rgba(8, 28, 48, 0.85); color: #fff; border: 2px solid #9bd8ff; border-radius: 10px; padding: 6px 12px; font-weight: 800; cursor: pointer; font-size: 12px; }
 
-  #touch { position: fixed; inset: auto 0 12px 0; display: none; justify-content: space-between; padding: 0 16px; pointer-events: none; z-index: 6; }
-  .touchgroup { display: flex; gap: 10px; }
-  .touchbtn { pointer-events: auto; border: 2px solid rgba(255,255,255,0.75); background: rgba(16, 44, 72, 0.72); color: #fff; border-radius: 16px; width: 60px; height: 60px; font-size: 20px; font-weight: 900; touch-action: none; }
-  .touchbtn.drift { width: 76px; font-size: 12px; background: rgba(234, 88, 12, 0.75); }
-  @media (max-width: 760px) {
+  #touch { position: fixed; inset: auto 0 14px 0; display: none; justify-content: space-between; align-items: flex-end; padding: 0 18px; pointer-events: none; z-index: 6; }
+  .touchgroup { display: flex; gap: 12px; align-items: center; }
+  .touchbtn { pointer-events: auto; border: 2px solid rgba(255,255,255,0.78); background: rgba(16, 44, 72, 0.76); color: #fff; border-radius: 18px; width: 68px; height: 68px; font-size: 24px; font-weight: 900; touch-action: none; }
+  .touchbtn.drift { width: 112px; height: 78px; font-size: 16px; letter-spacing: .5px; background: rgba(234, 88, 12, 0.85); border-color: #fed7aa; }
+  .touchbtn.brake { width: 64px; height: 64px; font-size: 18px; background: rgba(127, 29, 29, 0.78); border-color: #fca5a5; }
+  @media (max-width: 760px), (max-height: 500px) {
     #touch { display: flex; }
     #help { display: none; }
-    #right-hud { bottom: 86px; }
-    #minimap { bottom: 86px; width: 112px; height: 90px; }
+    #right-hud { bottom: 98px; }
+    #minimap { bottom: 98px; width: 108px; height: 86px; }
   }
 
-  .overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: linear-gradient(180deg, rgba(112, 62, 24, 0.72), rgba(38, 18, 6, 0.92)); z-index: 20; }
-  .box { max-width: 600px; width: 94%; text-align: center; padding: 26px; border: 2px solid #b9e6ff; border-radius: 20px; background: rgba(9, 32, 58, 0.95); box-shadow: 0 18px 50px rgba(0, 14, 30, 0.65); }
-  .box h1 { margin: 0 0 8px; font-size: 36px; color: #ffdc45; font-style: italic; }
-  .box p { margin: 8px 0; color: #d8eeff; font-size: 14px; line-height: 1.45; }
-  .section-label { font-size: 11px; font-weight: 900; letter-spacing: 1px; color: #7dd3fc; text-transform: uppercase; margin: 14px 0 6px; }
+  .overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: linear-gradient(180deg, rgba(112, 62, 24, 0.72), rgba(38, 18, 6, 0.92)); z-index: 20; overflow-y: auto; padding: 8px; }
+  .box { max-width: 600px; width: 94%; text-align: center; padding: 22px 24px; border: 2px solid #b9e6ff; border-radius: 20px; background: rgba(9, 32, 58, 0.95); box-shadow: 0 18px 50px rgba(0, 14, 30, 0.65); max-height: 96vh; overflow-y: auto; }
+  .box h1 { margin: 0 0 6px; font-size: 34px; color: #ffdc45; font-style: italic; }
+  .box p { margin: 6px 0; color: #d8eeff; font-size: 13px; line-height: 1.4; }
+  .section-label { font-size: 11px; font-weight: 900; letter-spacing: 1px; color: #7dd3fc; text-transform: uppercase; margin: 12px 0 6px; }
 
   .car-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 10px; }
   @media (min-width: 520px) { .car-grid { grid-template-columns: repeat(4, 1fr); } }
   .car-btn {
-    padding: 12px 8px; border-radius: 12px; border: 2px solid #475569;
+    padding: 10px 8px; border-radius: 12px; border: 2px solid #475569;
     background: #0f2944; color: #e2e8f0; cursor: pointer;
-    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    display: flex; flex-direction: column; align-items: center; gap: 5px;
     transition: transform 0.12s, border-color 0.12s, background 0.12s;
   }
   .car-btn:hover { transform: translateY(-2px); border-color: #93c5fd; }
@@ -72,13 +77,29 @@
   .car-tag { font-size: 10px; color: #94a3b8; }
   .car-btn.active .car-tag { color: #fef08a; }
 
-  .diff-row { display: flex; gap: 10px; justify-content: center; margin: 8px 0 16px; }
-  .diff-btn { flex: 1; padding: 10px 8px; border-radius: 10px; border: 2px solid #64748b; background: #0f2944; color: #cbd5e1; font-weight: 800; cursor: pointer; }
+  .diff-row { display: flex; gap: 10px; justify-content: center; margin: 8px 0 14px; }
+  .diff-btn { flex: 1; padding: 9px 8px; border-radius: 10px; border: 2px solid #64748b; background: #0f2944; color: #cbd5e1; font-weight: 800; cursor: pointer; }
   .diff-btn.active { border-color: #fde047; background: #1d4e78; color: #fde047; }
-  .go-btn { margin-top: 8px; border: 0; border-radius: 12px; padding: 13px 28px; background: #ffca35; color: #12243a; font-size: 17px; font-weight: 900; cursor: pointer; box-shadow: 0 4px 0 #b88200; }
+  .go-btn { margin-top: 6px; border: 0; border-radius: 12px; padding: 12px 26px; background: #ffca35; color: #12243a; font-size: 16px; font-weight: 900; cursor: pointer; box-shadow: 0 4px 0 #b88200; }
   .go-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #b88200; }
-  .editor-open-btn { margin-top: 8px; margin-left: 8px; border: 2px solid #38bdf8; border-radius: 12px; padding: 11px 20px; background: rgba(14, 116, 144, 0.45); color: #e0f2fe; font-size: 15px; font-weight: 900; cursor: pointer; }
+  .editor-open-btn { margin-top: 6px; margin-left: 8px; border: 2px solid #38bdf8; border-radius: 12px; padding: 10px 18px; background: rgba(14, 116, 144, 0.45); color: #e0f2fe; font-size: 14px; font-weight: 900; cursor: pointer; }
   .editor-open-btn:hover { background: rgba(14, 116, 144, 0.72); }
+
+  @media (max-height: 500px) {
+    .box { padding: 10px 14px; border-radius: 14px; }
+    .box h1 { font-size: 22px; margin-bottom: 2px; }
+    .box p { font-size: 11px; margin: 2px 0 4px; }
+    .section-label { margin: 6px 0 4px; font-size: 10px; }
+    .car-grid { grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 4px; }
+    .car-btn { padding: 5px 4px; gap: 2px; }
+    .car-thumb { height: 48px; }
+    .car-name { font-size: 11px; }
+    .car-tag { font-size: 9px; }
+    .diff-row { margin: 4px 0 8px; gap: 6px; }
+    .diff-btn { padding: 6px 4px; font-size: 12px; }
+    .go-btn { padding: 8px 20px; font-size: 14px; margin-top: 2px; }
+    .editor-open-btn { padding: 7px 14px; font-size: 12px; margin-top: 2px; }
+  }
 
   #editor-hud { position: fixed; inset: 0; pointer-events: none; z-index: 25; display: none; }
   #editor-toolbar {
@@ -132,7 +153,10 @@
   <div id="message"></div>
 </div>
 
-<button id="mute-btn">🔊 SOM</button>
+<div id="top-controls">
+  <button id="fs-btn" class="top-btn">⛶ TELA CHEIA</button>
+  <button id="mute-btn" class="top-btn">🔊 SOM</button>
+</div>
 
 <div id="touch">
   <div class="touchgroup">
@@ -140,16 +164,15 @@
     <button class="touchbtn" data-key="arrowright">▶</button>
   </div>
   <div class="touchgroup">
+    <button class="touchbtn brake" data-key="arrowdown">▼</button>
     <button class="touchbtn drift" data-key=" ">DRIFT</button>
-    <button class="touchbtn" data-key="arrowdown">▼</button>
-    <button class="touchbtn" data-key="arrowup">▲</button>
   </div>
 </div>
 
 <div id="start" class="overlay">
   <div class="box">
     <h1>KART COAST 3D</h1>
-    <p>v16 — Deserto Pós-Apocalíptico (Powerslide Style) • Escolha seu modelo 3D e a dificuldade.</p>
+    <p>v17 — Deserto Pós-Apocalíptico (Powerslide Style) • Escolha seu modelo 3D e a dificuldade.</p>
 
     <div class="section-label">Selecione seu Carro</div>
     <div class="car-grid">
@@ -297,6 +320,31 @@ document.querySelectorAll('.car-btn').forEach((btn) => {
     rebuildRivalModels();
   });
 });
+
+/* -------- Botão Tela Cheia -------- */
+const fsBtn = document.getElementById('fs-btn');
+function updateFsButton() {
+  const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+  fsBtn.textContent = isFs ? '🗗 SAIR' : '⛶ TELA CHEIA';
+}
+fsBtn.addEventListener('click', async () => {
+  const docEl = document.documentElement;
+  try {
+    if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+      if (docEl.requestFullscreen) await docEl.requestFullscreen();
+      else if (docEl.webkitRequestFullscreen) await docEl.webkitRequestFullscreen();
+      if (screen.orientation && screen.orientation.lock) {
+        screen.orientation.lock('landscape').catch(() => {});
+      }
+    } else {
+      if (document.exitFullscreen) await document.exitFullscreen();
+      else if (document.webkitExitFullscreen) await document.webkitExitFullscreen();
+    }
+  } catch (e) {}
+  updateFsButton();
+});
+document.addEventListener('fullscreenchange', updateFsButton);
+document.addEventListener('webkitfullscreenchange', updateFsButton);
 
 /* -------- Áudio (Web Audio API) -------- */
 let audioCtx = null, muted = false;
@@ -1569,6 +1617,7 @@ document.querySelectorAll('.touchbtn').forEach((b) => {
   ['pointerup','pointercancel','lostpointercapture'].forEach((ev) => b.addEventListener(ev, () => (keys[k] = false)));
 });
 const pressed = (...arr) => arr.some((k) => keys[k]);
+const isMobileTouch = () => window.matchMedia('(max-width: 760px), (max-height: 500px), (pointer: coarse)').matches;
 
 const elPos = document.getElementById('position');
 const elLap = document.getElementById('lap');
@@ -1685,7 +1734,7 @@ function animate() {
       if (elMsg.textContent === 'VAI!') setTimeout(() => { if (!finished) elMsg.textContent = ''; }, 550);
       elapsed += dt;
 
-      const accel = pressed('arrowup', 'w') ? 1 : 0;
+      const accel = (isMobileTouch() ? 1 : (pressed('arrowup', 'w') ? 1 : 0));
       const brake = pressed('arrowdown', 's') ? 1 : 0;
       const left = pressed('arrowleft', 'a') ? 1 : 0;
       const right = pressed('arrowright', 'd') ? 1 : 0;
