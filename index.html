@@ -72,15 +72,6 @@
   .car-tag { font-size: 10px; color: #94a3b8; }
   .car-btn.active .car-tag { color: #fef08a; }
 
-  .glb-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 6px 0 12px; flex-wrap: wrap; }
-  .glb-btn {
-    border: 2px solid #38bdf8; background: rgba(14, 116, 144, 0.35); color: #e0f2fe;
-    border-radius: 10px; padding: 7px 14px; font-size: 12px; font-weight: 800; cursor: pointer;
-    transition: all 0.12s;
-  }
-  .glb-btn:hover { background: rgba(14, 116, 144, 0.6); border-color: #7dd3fc; }
-  .glb-status { font-size: 11px; color: #94a3b8; }
-
   .diff-row { display: flex; gap: 10px; justify-content: center; margin: 8px 0 16px; }
   .diff-btn { flex: 1; padding: 10px 8px; border-radius: 10px; border: 2px solid #64748b; background: #0f2944; color: #cbd5e1; font-weight: 800; cursor: pointer; }
   .diff-btn.active { border-color: #fde047; background: #1d4e78; color: #fde047; }
@@ -184,13 +175,7 @@
         <div class="car-tag">Protótipo Laranja</div>
       </button>
     </div>
-<!--
-    <div class="glb-row">
-      <button id="btn-load-glb" class="glb-btn">📦 Carregar .GLB</button>
-      <input id="glb-file-input" type="file" accept=".glb" style="display:none">
-      <span id="glb-status" class="glb-status">Verificando modelos salvos...</span>
-    </div>
--->
+
     <div class="section-label">Dificuldade</div>
     <div class="diff-row">
       <button class="diff-btn" data-diff="easy">Fácil</button>
@@ -225,7 +210,7 @@
   </div>
 </div>
 
-<!-- Carrega os Base64 externos sem erro de CORS no duplo clique -->
+<!-- Carrega os modelos Base64 externos sem erro de CORS no duplo clique -->
 <script src="./orc_data.js"></script>
 <script src="./sabre_data.js"></script>
 <script src="./warthog_data.js"></script>
@@ -284,10 +269,10 @@ function loadEmbeddedBase64GLBs() {
 let selectedCarKey = 'sabre';
 
 const CAR_SPECS = {
-  sabre:     { name: 'Sabre',      color: 0x3b6b8c, accent: 0xf59e0b },
-  bigheaver: { name: 'Big Heaver', color: 0x8b3a1a, accent: 0xe2e8f0 },
-  orc:       { name: 'Orc',        color: 0xb91c1c, accent: 0xcbd5e1 },
-  warthog:   { name: 'Warthog',    color: 0x0284c7, accent: 0xe0f2fe }
+  sabre:     { name: 'Sabre',      color: 0x3b6b8c, accent: 0xf59e0b, rotY: 0 },
+  bigheaver: { name: 'Big Heaver', color: 0x8b3a1a, accent: 0xe2e8f0, rotY: 0 },
+  orc:       { name: 'Orc',        color: 0xb91c1c, accent: 0xcbd5e1, rotY: 0 },
+  warthog:   { name: 'Warthog',    color: 0x0284c7, accent: 0xe0f2fe, rotY: -Math.PI / 2 }
 };
 
 const DIFFS = {
@@ -951,6 +936,10 @@ function makeKart(colorHex, accentHex, modelType = 'sabre') {
               if (!parentIsWheel) spinWheels.push(child);
             }
           });
+          const rotY = (CAR_SPECS[modelType] && CAR_SPECS[modelType].rotY) || 0;
+          if (rotY !== 0) {
+            glbRoot.rotation.y = rotY;
+          }
           const box = new THREE.Box3().setFromObject(glbRoot);
           const size = new THREE.Vector3();
           box.getSize(size);
@@ -1174,6 +1163,9 @@ for (let i = 0; i < 18; i++) {
 }
 
 /* -------- Instanciação do Jogador e Rivais -------- */
+// Carrega os modelos em Base64 via JS ANTES de instanciar jogador e rivais
+loadEmbeddedBase64GLBs();
+
 const p = {
   t: 0.002, lane: 0, speed: 0, steer: 0, visualSlip: 0,
   drifting: false, driftTime: 0, driftDir: 0, boostTimer: 0, superBoostTimer: 0, slowCooldown: 0,
@@ -1208,11 +1200,6 @@ function rebuildRivalModels() {
     positionKartObject(r.obj, r.t, r.lane, 0, 0);
   });
 }
-
-// Carrega os modelos Base64 via JS após playerKart, rivals e rebuildRivalModels existirem
-loadEmbeddedBase64GLBs();
-setPlayerCarModel(selectedCarKey);
-rebuildRivalModels();
 
 /* -------- Partículas -------- */
 const sparks = [];
