@@ -271,7 +271,7 @@ let selectedCarKey = 'sabre';
 
 const CAR_SPECS = {
   sabre:     { name: 'Sabre',      color: 0x3b6b8c, accent: 0xf59e0b, rotY: 0 },
-  bigheaver: { name: 'Big Heaver', color: 0x8b3a1a, accent: 0xe2e8f0, rotY: 0 },
+  bigheaver: { name: 'Big Heaver', color: 0x8b3a1a, accent: 0xe2e8f0, rotY: -Math.PI },
   orc:       { name: 'Orc',        color: 0xb91c1c, accent: 0xcbd5e1, rotY: 0 },
   warthog:   { name: 'Warthog',    color: 0x0284c7, accent: 0xe0f2fe, rotY: -Math.PI / 2 }
 };
@@ -452,21 +452,6 @@ function createRoadTextures() {
   return { map, bump };
 }
 
-function createCurbTexture() {
-  const c = document.createElement('canvas');
-  c.width = 64; c.height = 128;
-  const ctx = c.getContext('2d');
-  ctx.fillStyle = '#b45309';
-  ctx.fillRect(0, 0, 64, 64);
-  ctx.fillStyle = '#d97706';
-  ctx.fillRect(0, 64, 64, 64);
-  ctx.fillStyle = 'rgba(0,0,0,0.28)';
-  ctx.fillRect(0, 0, 12, 128);
-  const tex = new THREE.CanvasTexture(c);
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  return tex;
-}
-
 /* -------- Cena, Câmera e Renderer -------- */
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xd69658);
@@ -552,12 +537,37 @@ if (window.SKY_B64) {
   );
 }
 
-/* -------- Solo (Areia do Deserto) -------- */
+/* -------- Solo (Areia do Deserto + Anel de Dunas no Horizonte) -------- */
 const sandTex = createSandTextures();
 const sandMat = new THREE.MeshStandardMaterial({ map: sandTex.map, bumpMap: sandTex.bump, bumpScale: 1.15, roughness: 0.96 });
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(5200, 5200), sandMat);
-ground.rotation.x = -Math.PI / 2;
-ground.position.y = -0.3;
+const groundGeo = new THREE.PlaneGeometry(5200, 5200, 128, 128);
+groundGeo.rotateX(-Math.PI / 2);
+
+const gPos = groundGeo.attributes.position;
+for (let i = 0; i < gPos.count; i++) {
+  const x = gPos.getX(i);
+  const z = gPos.getZ(i);
+  const dist = Math.hypot(x, z);
+
+  // Mantém o vale central completamente plano onde fica a pista
+  if (dist > 860) {
+    const t = THREE.MathUtils.clamp((dist - 860) / 720, 0, 1);
+    const edge = t * t * (3 - 2 * t);
+    const ang = Math.atan2(z, x);
+
+    const ridge1 = Math.sin(ang * 5 + dist * 0.004) * 0.5 + 0.5;
+    const ridge2 = Math.cos(ang * 9 - dist * 0.007) * 0.5 + 0.5;
+    const swell = Math.sin(x * 0.0032 + Math.cos(z * 0.0028) * 1.4) * 0.5 + 0.5;
+    const baseHeight = 55 + ridge1 * 115 + ridge2 * 65 + swell * 45;
+
+    gPos.setY(i, -0.3 + edge * baseHeight);
+  } else {
+    gPos.setY(i, -0.3);
+  }
+}
+groundGeo.computeVertexNormals();
+
+const ground = new THREE.Mesh(groundGeo, sandMat);
 ground.receiveShadow = true;
 scene.add(ground);
 
@@ -641,8 +651,6 @@ function buildRibbon(innerOffset, outerOffset, material, y = 0.04, repeatV = 1, 
 
 const roadTex = createRoadTextures();
 const roadMat = new THREE.MeshStandardMaterial({ map: roadTex.map, bumpMap: roadTex.bump, bumpScale: 0.75, roughness: 0.92 });
-const curbTex = createCurbTexture();
-const curbMat = new THREE.MeshStandardMaterial({ map: curbTex, roughness: 0.75 });
 const EMBANKMENT_W = 28;
 const GROUND_Y = -0.3;
 const embankmentMat = new THREE.MeshStandardMaterial({ map: sandTex.map, bumpMap: sandTex.bump, bumpScale: 0.95, roughness: 0.98 });
@@ -723,9 +731,6 @@ crossbar.castShadow = true;
 archGroup.add(crossbar);
 scene.add(archGroup);
 
-const rustBarrierMat = new THREE.MeshStandardMaterial({ color: 0x7c3416, roughness: 0.85, metalness: 0.35 });
-const rustBarrelGeo = new THREE.CylinderGeometry(1.05, 1.05, 2.2, 8);
-
 function rebuildTrackGeometry() {
   while (trackMeshesGroup.children.length > 0) {
     const ch = trackMeshesGroup.children.pop();
@@ -733,8 +738,6 @@ function rebuildTrackGeometry() {
   }
   trackCurve = new THREE.CatmullRomCurve3(trackPoints, true, 'catmullrom', 0.45);
   buildRibbon(-HALF_W, HALF_W, roadMat, 0.05, 28);
-  buildRibbon(-HALF_W - 1.35, -HALF_W + 0.55, curbMat, 0.12, 90);
-  buildRibbon(HALF_W - 0.55, HALF_W + 1.35, curbMat, 0.12, 90);
   buildRibbon(-HALF_W - EMBANKMENT_W, -HALF_W, embankmentMat, 0.02, 1, 'ground');
   buildRibbon(HALF_W, HALF_W + EMBANKMENT_W, embankmentMat, 0.02, 1, 'ground');
 
@@ -781,7 +784,7 @@ function refreshMinimapBounds() {
 
 rebuildTrackGeometry();
 
-/* -------- Cenário: Rochas, Cânions e Barris Enferrujados -------- */
+/* -------- Cenário: Rochas e Cânions -------- */
 const trackSamples = [];
 for (let i = 0; i < 180; i++) trackSamples.push(trackCurve.getPointAt(i / 180));
 function isFarFromTrack(x, z, minDist) {
