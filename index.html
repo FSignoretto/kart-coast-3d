@@ -6,11 +6,11 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#09203a">
-<title>Kart Coast 3D — Deserto Powerslide (v19)</title>
+<title>Kart Coast 3D — Deserto &amp; Lua (v31)</title>
 <style>
   :root { font-family: 'Segoe UI', Arial, sans-serif; color: #fff; }
   * { box-sizing: border-box; user-select: none; }
-  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #c2874b; }
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #0b1020; }
   canvas { display: block; width: 100%; height: 100%; }
 
   #hud { position: fixed; inset: 0; pointer-events: none; text-shadow: 0 2px 6px #07192c; }
@@ -56,11 +56,24 @@
     #minimap { bottom: 98px; width: 108px; height: 86px; }
   }
 
-  .overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: linear-gradient(180deg, rgba(112, 62, 24, 0.72), rgba(38, 18, 6, 0.92)); z-index: 20; overflow-y: auto; padding: 8px; }
-  .box { max-width: 600px; width: 94%; text-align: center; padding: 22px 24px; border: 2px solid #b9e6ff; border-radius: 20px; background: rgba(9, 32, 58, 0.95); box-shadow: 0 18px 50px rgba(0, 14, 30, 0.65); max-height: 96vh; overflow-y: auto; }
+  .overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: linear-gradient(180deg, rgba(16, 24, 46, 0.76), rgba(8, 12, 24, 0.94)); z-index: 20; overflow-y: auto; padding: 8px; }
+  .box { max-width: 620px; width: 94%; text-align: center; padding: 22px 24px; border: 2px solid #b9e6ff; border-radius: 20px; background: rgba(9, 32, 58, 0.95); box-shadow: 0 18px 50px rgba(0, 14, 30, 0.65); max-height: 96vh; overflow-y: auto; }
   .box h1 { margin: 0 0 6px; font-size: 34px; color: #ffdc45; font-style: italic; }
   .box p { margin: 6px 0; color: #d8eeff; font-size: 13px; line-height: 1.4; }
   .section-label { font-size: 11px; font-weight: 900; letter-spacing: 1px; color: #7dd3fc; text-transform: uppercase; margin: 12px 0 6px; }
+
+  .stage-row { display: flex; gap: 10px; justify-content: center; margin: 8px 0 10px; }
+  .stage-btn {
+    flex: 1; padding: 10px 10px; border-radius: 12px; border: 2px solid #64748b;
+    background: #0f2944; color: #e2e8f0; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    transition: transform 0.12s, border-color 0.12s, background 0.12s;
+  }
+  .stage-btn:hover { transform: translateY(-1px); border-color: #93c5fd; }
+  .stage-btn.active { border-color: #fde047; background: #1d4e78; color: #fde047; box-shadow: 0 0 12px rgba(253, 224, 71, 0.25); }
+  .stage-title { font-size: 14px; font-weight: 900; }
+  .stage-sub { font-size: 10px; color: #94a3b8; }
+  .stage-btn.active .stage-sub { color: #fef08a; }
 
   .car-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 10px; }
   @media (min-width: 520px) { .car-grid { grid-template-columns: repeat(4, 1fr); } }
@@ -172,7 +185,19 @@
 <div id="start" class="overlay">
   <div class="box">
     <h1>KART COAST 3D</h1>
-    <p>v19 — Deserto Pós-Apocalíptico (Powerslide Style) • Iluminação balanceada e poeira dinâmica • Escolha seu modelo 3D e a dificuldade.</p>
+    <p id="stage-desc">v28.5.7 — Deserto &amp; Lua independentes • Traçados totalmente isolados e sem carregar edições antigas.</p>
+
+    <div class="section-label">Selecione a Fase</div>
+    <div class="stage-row">
+      <button class="stage-btn" data-stage="desert">
+        <span class="stage-title">🏜️ Deserto</span>
+        <span class="stage-sub">Dunas altas • Cânion</span>
+      </button>
+      <button class="stage-btn active" data-stage="moon">
+        <span class="stage-title">🌑 Lua</span>
+        <span class="stage-sub">Via Láctea • Cratera &amp; dunas</span>
+      </button>
+    </div>
 
     <div class="section-label">Selecione seu Carro</div>
     <div class="car-grid">
@@ -215,12 +240,12 @@
   <div id="editor-toolbar">
     <button id="ed-add" class="ed-btn">+ Ponto</button>
     <button id="ed-del" class="ed-btn danger">− Remover Último</button>
-    <button id="ed-save" class="ed-btn">💾 Salvar</button>
+    <button id="ed-save" class="ed-btn">💾 Salvar (sessão)</button>
     <button id="ed-reset" class="ed-btn">↺ Padrão</button>
     <button id="ed-race" class="ed-btn primary">🏁 Testar Pista</button>
     <button id="ed-back" class="ed-btn">Voltar</button>
   </div>
-  <div id="editor-help">Arraste os marcadores laranja para moldar o circuito no deserto • Use o botão direito ou rodinha para zoom</div>
+  <div id="editor-help">Arraste os marcadores laranja para moldar apenas o circuito da fase atual • Use o botão direito ou rodinha para zoom</div>
 </div>
 
 <div id="finish" class="overlay" style="display:none">
@@ -238,6 +263,7 @@
 <script src="./warthog_data.js"></script>
 <script src="./bigheaver_data.js"></script>
 <script src="./sky_data.js"></script>
+<script src="./moon_sky_data.js"></script>
 
 <script type="importmap">
 {
@@ -290,6 +316,7 @@ function loadEmbeddedBase64GLBs() {
 }
 
 let selectedCarKey = 'sabre';
+let currentStage = 'moon';
 
 const CAR_SPECS = {
   sabre:     { name: 'Sabre',      color: 0x3b6b8c, accent: 0xf59e0b, rotY: 0 },
@@ -346,61 +373,395 @@ fsBtn.addEventListener('click', async () => {
 document.addEventListener('fullscreenchange', updateFsButton);
 document.addEventListener('webkitfullscreenchange', updateFsButton);
 
-/* -------- Áudio (Web Audio API) -------- */
+/* -------- Áudio Procedural (Web Audio API v21) -------- */
 let audioCtx = null, muted = false;
-let engineOsc = null, engineGain = null;
-function ensureAudio() {
-  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  if (audioCtx.state === 'suspended') audioCtx.resume();
+let masterGain = null, noiseBuffer = null;
+let engineOscA = null, engineOscB = null, engineFilter = null, engineGain = null;
+let evOsc = null, evFilter = null, evGain = null;
+let v8SubOsc = null, v8SubGain = null, v8WaveShaper = null;
+let v8PulseOsc = null, v8PulseGain = null;
+let skidSource = null, skidFilter = null, skidGain = null;
+
+function makeDistortionCurve(amount = 45) {
+  const n = 256;
+  const curve = new Float32Array(n);
+  const k = amount;
+  for (let i = 0; i < n; i++) {
+    const x = (i * 2) / n - 1;
+    curve[i] = ((3 + k) * x * 20 * (Math.PI / 180)) / (Math.PI + k * Math.abs(x));
+  }
+  return curve;
 }
+
+const ENGINE_PROFILES = {
+  sabre: {
+    mode: 'ev', typeA: 'triangle', typeB: 'sine', ratio: 1.0, baseFreq: 105, span: 240,
+    filterBase: 420, filterSpan: 1100, gain: 0.042, whineBase: 190, whineSpan: 440, whineGain: 0.014,
+    chopRate: 0, chopDepth: 0
+  },
+  bigheaver: {
+    mode: 'v8', typeA: 'sawtooth', typeB: 'triangle', ratio: 0.5, baseFreq: 38, span: 98,
+    filterBase: 260, filterSpan: 760, gain: 0.21, whineBase: 0, whineSpan: 0, whineGain: 0,
+    chopRate: 8.5, chopDepth: 0.22
+  },
+  orc: {
+    mode: 'ice', typeA: 'square', typeB: 'sawtooth', ratio: 0.75, baseFreq: 54, span: 135,
+    filterBase: 340, filterSpan: 980, gain: 0.062, whineBase: 0, whineSpan: 0, whineGain: 0,
+    chopRate: 0, chopDepth: 0
+  },
+  warthog: {
+    mode: 'ice', typeA: 'sawtooth', typeB: 'sawtooth', ratio: 1.5, baseFreq: 68, span: 175,
+    filterBase: 460, filterSpan: 1400, gain: 0.052, whineBase: 0, whineSpan: 0, whineGain: 0,
+    chopRate: 0, chopDepth: 0
+  }
+};
+
+function ensureAudio() {
+  if (!audioCtx) {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    audioCtx = new Ctx();
+    masterGain = audioCtx.createGain();
+    masterGain.gain.value = muted ? 0 : 0.85;
+    masterGain.connect(audioCtx.destination);
+
+    const len = audioCtx.sampleRate * 1.5;
+    noiseBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+    const ch = noiseBuffer.getChannelData(0);
+    for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
+  }
+  if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+  return audioCtx;
+}
+
 function startEngineSound() {
-  if (engineOsc) return;
+  const ctx = ensureAudio();
+  if (!ctx || engineOscA) return;
   try {
-    ensureAudio();
-    engineOsc = audioCtx.createOscillator();
-    engineGain = audioCtx.createGain();
-    engineOsc.type = 'sawtooth';
-    engineOsc.frequency.value = 65;
-    engineGain.gain.value = 0.0;
-    const filter = audioCtx.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.frequency.value = 420;
-    engineOsc.connect(filter);
-    filter.connect(engineGain);
-    engineGain.connect(audioCtx.destination);
-    engineOsc.start();
+    const prof = ENGINE_PROFILES[selectedCarKey] || ENGINE_PROFILES.sabre;
+    engineFilter = ctx.createBiquadFilter();
+    engineFilter.type = 'lowpass';
+    engineFilter.frequency.value = prof.filterBase;
+
+    v8WaveShaper = ctx.createWaveShaper();
+    v8WaveShaper.curve = makeDistortionCurve(55);
+    v8WaveShaper.oversample = '2x';
+
+    engineGain = ctx.createGain();
+    engineGain.gain.value = 0;
+
+    engineOscA = ctx.createOscillator();
+    engineOscA.type = prof.typeA;
+    engineOscA.frequency.value = prof.baseFreq;
+
+    engineOscB = ctx.createOscillator();
+    engineOscB.type = prof.typeB;
+    engineOscB.frequency.value = prof.baseFreq * prof.ratio;
+
+    const subGain = ctx.createGain();
+    subGain.gain.value = 0.55;
+
+    engineOscA.connect(engineFilter);
+    engineOscB.connect(subGain);
+    subGain.connect(engineFilter);
+    engineFilter.connect(v8WaveShaper);
+    v8WaveShaper.connect(engineGain);
+    engineGain.connect(masterGain);
+
+    evOsc = ctx.createOscillator();
+    evOsc.type = 'sine';
+    evOsc.frequency.value = prof.whineBase || 190;
+    evFilter = ctx.createBiquadFilter();
+    evFilter.type = 'lowpass';
+    evFilter.frequency.value = 950;
+    evGain = ctx.createGain();
+    evGain.gain.value = 0;
+    evOsc.connect(evFilter);
+    evFilter.connect(evGain);
+    evGain.connect(masterGain);
+
+    v8SubOsc = ctx.createOscillator();
+    v8SubOsc.type = 'triangle';
+    v8SubOsc.frequency.value = 38;
+    v8SubGain = ctx.createGain();
+    v8SubGain.gain.value = 0;
+    v8SubOsc.connect(v8SubGain);
+    v8SubGain.connect(masterGain);
+
+    v8PulseOsc = ctx.createOscillator();
+    v8PulseOsc.type = 'sine';
+    v8PulseOsc.frequency.value = 8.5;
+    v8PulseGain = ctx.createGain();
+    v8PulseGain.gain.value = 0;
+    v8PulseOsc.connect(v8PulseGain);
+    v8PulseGain.connect(engineGain.gain);
+
+    engineOscA.start();
+    engineOscB.start();
+    evOsc.start();
+    v8SubOsc.start();
+    v8PulseOsc.start();
+
+    if (noiseBuffer) {
+      skidSource = ctx.createBufferSource();
+      skidSource.buffer = noiseBuffer;
+      skidSource.loop = true;
+
+      skidFilter = ctx.createBiquadFilter();
+      skidFilter.type = 'bandpass';
+      skidFilter.frequency.value = 950;
+      skidFilter.Q.value = 1.4;
+
+      skidGain = ctx.createGain();
+      skidGain.gain.value = 0;
+
+      skidSource.connect(skidFilter);
+      skidFilter.connect(skidGain);
+      skidGain.connect(masterGain);
+      skidSource.start();
+    }
   } catch (e) {}
 }
+
 function updateEngineSound(speedRatio, boosting, active) {
-  if (!engineOsc || !engineGain || !audioCtx) return;
-  const targetGain = (!active || muted) ? 0.0 : (0.025 + speedRatio * 0.045);
-  const targetFreq = 62 + speedRatio * 145 + (boosting ? 35 : 0);
-  engineGain.gain.setTargetAtTime(targetGain, audioCtx.currentTime, 0.06);
-  engineOsc.frequency.setTargetAtTime(targetFreq, audioCtx.currentTime, 0.05);
+  if (!audioCtx || !engineOscA || !engineGain) return;
+  try {
+    const prof = ENGINE_PROFILES[selectedCarKey] || ENGINE_PROFILES.sabre;
+    const now = audioCtx.currentTime;
+    const isV8 = prof.mode === 'v8' && active && !muted;
+    const isEv = prof.mode === 'ev' && active && !muted;
+
+    const maxSuperRatio = 1.79;
+    const u = Math.max(0, Math.min(1, speedRatio / maxSuperRatio));
+    const curve = isV8 ? Math.pow(u, 0.72) : Math.pow(u, 0.85);
+
+    const targetGain = (!active || muted) ? 0 : (prof.gain * (0.28 + curve * 0.72));
+    const targetFreq = prof.baseFreq + curve * prof.span;
+
+    engineOscA.type = prof.typeA;
+    engineOscB.type = prof.typeB;
+    engineOscA.frequency.setTargetAtTime(targetFreq, now, 0.05);
+    engineOscB.frequency.setTargetAtTime(targetFreq * prof.ratio * 1.006, now, 0.05);
+
+    const filterTarget = prof.filterBase + curve * prof.filterSpan;
+    engineFilter.frequency.setTargetAtTime(Math.max(180, filterTarget), now, 0.07);
+    engineGain.gain.setTargetAtTime(Math.max(0, targetGain), now, 0.06);
+
+    if (v8WaveShaper) {
+      const v8Drive = 92 - curve * 52;
+      v8WaveShaper.curve = makeDistortionCurve(isV8 ? v8Drive : 18);
+    }
+
+    if (evOsc && evGain && evFilter) {
+      const evFreq = (prof.whineBase || 190) + curve * (prof.whineSpan || 440);
+      evOsc.frequency.setTargetAtTime(evFreq, now, 0.05);
+      evFilter.frequency.setTargetAtTime(620 + curve * 980, now, 0.07);
+      evGain.gain.setTargetAtTime(isEv ? (prof.whineGain * (0.2 + curve * 0.8)) : 0, now, 0.06);
+    }
+
+    if (v8SubOsc && v8SubGain) {
+      const subFreq = Math.max(30, targetFreq * 0.74);
+      v8SubOsc.frequency.setTargetAtTime(subFreq, now, 0.05);
+      const subGainVal = isV8 ? (0.14 + curve * 0.18) : 0;
+      v8SubGain.gain.setTargetAtTime(subGainVal, now, 0.06);
+    }
+
+    if (v8PulseOsc && v8PulseGain) {
+      const pulseRate = prof.chopRate + curve * 24;
+      v8PulseOsc.frequency.setTargetAtTime(pulseRate, now, 0.08);
+      const pulseDepth = isV8
+        ? Math.max(0, targetGain * (prof.chopDepth * 1.45) * (1.15 - curve * 0.55))
+        : 0;
+      v8PulseGain.gain.setTargetAtTime(pulseDepth, now, 0.06);
+    }
+  } catch (e) {}
 }
+
+function updateSkidSound(intensity, isOffroad, active) {
+  if (!audioCtx || !skidGain || !skidFilter) return;
+  try {
+    const now = audioCtx.currentTime;
+    const isV8Active = (ENGINE_PROFILES[selectedCarKey]?.mode === 'v8');
+    const skidCap = isV8Active ? 0.055 : 0.14;
+    const skidMult = isV8Active ? 0.45 : 1.0;
+    const targetGain = (!active || muted) ? 0 : Math.min(skidCap, intensity * (isOffroad ? 0.14 : 0.09) * skidMult);
+    const targetFreq = isOffroad ? 620 : 1280;
+    skidFilter.frequency.setTargetAtTime(targetFreq, now, 0.08);
+    skidGain.gain.setTargetAtTime(targetGain, now, 0.06);
+  } catch (e) {}
+}
+
+function playTurboSound(isSuper = false) {
+  if (muted) return;
+  const ctx = ensureAudio();
+  if (!ctx || !noiseBuffer) return;
+  try {
+    const now = ctx.currentTime;
+    const src = ctx.createBufferSource();
+    src.buffer = noiseBuffer;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(isSuper ? 440 : 360, now);
+    filter.frequency.exponentialRampToValueAtTime(isSuper ? 2400 : 1650, now + (isSuper ? 0.45 : 0.28));
+    filter.Q.value = 1.1;
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(isSuper ? 0.22 : 0.15, now + 0.05);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + (isSuper ? 0.52 : 0.34));
+
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(masterGain);
+    src.start(now);
+    src.stop(now + (isSuper ? 0.55 : 0.36));
+  } catch (e) {}
+}
+
+let lastSaiyanSfxTime = 0;
+let saiyanFallbackAudio = null;
+
+function playSaiyanSuperBoostSound(fallbackUrl = "") {
+  if (muted) return;
+  const nowMs = performance.now();
+  if (nowMs - lastSaiyanSfxTime < 900) return;
+  lastSaiyanSfxTime = nowMs;
+
+  if (fallbackUrl) {
+    try {
+      if (!saiyanFallbackAudio) saiyanFallbackAudio = new Audio(fallbackUrl);
+      else if (saiyanFallbackAudio.src !== fallbackUrl) saiyanFallbackAudio.src = fallbackUrl;
+      saiyanFallbackAudio.volume = 0.78;
+      saiyanFallbackAudio.currentTime = 0;
+      saiyanFallbackAudio.play().catch(() => {});
+      return;
+    } catch (e) {}
+  }
+
+  const ctx = ensureAudio();
+  if (!ctx || !masterGain) return;
+
+  try {
+    const now = ctx.currentTime;
+    const duration = 1.18;
+
+    const master = ctx.createGain();
+    master.gain.setValueAtTime(0.001, now);
+    master.gain.linearRampToValueAtTime(0.62, now + 0.015);
+    master.gain.setValueAtTime(0.42, now + 0.28);
+    master.gain.exponentialRampToValueAtTime(0.001, now + duration);
+    master.connect(masterGain);
+
+    const sub = ctx.createOscillator();
+    sub.type = "sawtooth";
+    sub.frequency.setValueAtTime(145, now);
+    sub.frequency.exponentialRampToValueAtTime(30, now + 0.85);
+
+    const subFilter = ctx.createBiquadFilter();
+    subFilter.type = "lowpass";
+    subFilter.frequency.setValueAtTime(420, now);
+    subFilter.frequency.exponentialRampToValueAtTime(95, now + 0.95);
+
+    const subShaper = ctx.createWaveShaper();
+    subShaper.curve = makeDistortionCurve(130);
+
+    const subGain = ctx.createGain();
+    subGain.gain.setValueAtTime(0.95, now);
+    subGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+    sub.connect(subFilter).connect(subShaper).connect(subGain).connect(master);
+
+    const arc = ctx.createOscillator();
+    arc.type = "square";
+    arc.frequency.setValueAtTime(92, now);
+    arc.frequency.exponentialRampToValueAtTime(44, now + 0.65);
+
+    const arcFilter = ctx.createBiquadFilter();
+    arcFilter.type = "bandpass";
+    arcFilter.frequency.setValueAtTime(980, now);
+    arcFilter.frequency.exponentialRampToValueAtTime(180, now + 0.78);
+    arcFilter.Q.value = 1.4;
+
+    const arcGain = ctx.createGain();
+    arcGain.gain.setValueAtTime(0.32, now);
+    arcGain.gain.exponentialRampToValueAtTime(0.001, now + 0.82);
+    arc.connect(arcFilter).connect(arcGain).connect(master);
+
+    const bufferSize = Math.floor(ctx.sampleRate * duration);
+    const noiseBuf = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = noiseBuf.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+
+    const blast = ctx.createBufferSource();
+    blast.buffer = noiseBuf;
+
+    const blastFilter = ctx.createBiquadFilter();
+    blastFilter.type = "lowpass";
+    blastFilter.frequency.setValueAtTime(4600, now);
+    blastFilter.frequency.exponentialRampToValueAtTime(220, now + 0.92);
+
+    const blastGain = ctx.createGain();
+    blastGain.gain.setValueAtTime(0.01, now);
+    blastGain.gain.linearRampToValueAtTime(0.85, now + 0.02);
+    blastGain.gain.exponentialRampToValueAtTime(0.001, now + 1.05);
+    blast.connect(blastFilter).connect(blastGain).connect(master);
+
+    sub.start(now); arc.start(now); blast.start(now);
+    const stopAt = now + duration + 0.04;
+    sub.stop(stopAt); arc.stop(stopAt); blast.stop(stopAt);
+  } catch (e) {}
+}
+
+function playCollisionSound(strength = 0.7) {
+  if (muted) return;
+  const ctx = ensureAudio();
+  if (!ctx || !noiseBuffer) return;
+  try {
+    const now = ctx.currentTime;
+    const src = ctx.createBufferSource();
+    src.buffer = noiseBuffer;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(620 * strength + 160, now);
+    filter.frequency.exponentialRampToValueAtTime(80, now + 0.22);
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(Math.min(0.28, 0.14 + strength * 0.14), now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(masterGain);
+    src.start(now);
+    src.stop(now + 0.25);
+  } catch (e) {}
+}
+
 function playBeep(freq = 520, dur = 0.14, vol = 0.08, type = 'triangle') {
   if (muted) return;
+  const ctx = ensureAudio();
+  if (!ctx) return;
   try {
-    ensureAudio();
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
     osc.type = type;
     osc.frequency.value = freq;
-    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    gain.gain.setValueAtTime(vol, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
     osc.connect(gain);
-    gain.connect(audioCtx.destination);
+    gain.connect(masterGain);
     osc.start();
-    osc.stop(audioCtx.currentTime + dur);
+    osc.stop(ctx.currentTime + dur);
   } catch (e) {}
 }
 document.getElementById('mute-btn').addEventListener('click', () => {
   muted = !muted;
+  if (masterGain && audioCtx) masterGain.gain.setTargetAtTime(muted ? 0 : 0.85, audioCtx.currentTime, 0.03);
   document.getElementById('mute-btn').textContent = muted ? '🔇 MUDO' : '🔊 SOM';
 });
 
-/* -------- Texturas Procedurais: Deserto & Rochas -------- */
-function createSandTextures() {
+/* -------- Texturas Procedurais: Deserto & Lua -------- */
+function createSandTextures(stage = 'desert') {
+  const isMoon = stage === 'moon';
   const c = document.createElement('canvas');
   c.width = 512; c.height = 512;
   const ctx = c.getContext('2d');
@@ -408,20 +769,30 @@ function createSandTextures() {
   b.width = 512; b.height = 512;
   const bctx = b.getContext('2d');
 
-  ctx.fillStyle = '#c88d52';
+  ctx.fillStyle = isMoon ? '#696f7a' : '#c88d52';
   ctx.fillRect(0, 0, 512, 512);
   bctx.fillStyle = '#808080';
   bctx.fillRect(0, 0, 512, 512);
 
-  for (let i = 0; i < 45; i++) {
-    ctx.fillStyle = Math.random() < 0.5 ? 'rgba(156, 92, 38, 0.28)' : 'rgba(226, 178, 118, 0.22)';
+  for (let i = 0; i < (isMoon ? 70 : 45); i++) {
+    const x = Math.random() * 512;
+    const y = Math.random() * 512;
+    const r = isMoon ? (12 + Math.random() * 38) : (24 + Math.random() * 48);
+    ctx.fillStyle = isMoon
+      ? (Math.random() < 0.55 ? 'rgba(34, 38, 46, 0.34)' : 'rgba(176, 184, 198, 0.16)')
+      : (Math.random() < 0.5 ? 'rgba(156, 92, 38, 0.28)' : 'rgba(226, 178, 118, 0.22)');
     ctx.beginPath();
-    ctx.arc(Math.random() * 512, Math.random() * 512, 24 + Math.random() * 48, 0, Math.PI * 2);
+    ctx.arc(x, y, r, 0, Math.PI * 2);
     ctx.fill();
+    if (isMoon) {
+      ctx.strokeStyle = 'rgba(210, 218, 232, 0.22)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
   }
 
   for (let y = 0; y < 512; y += 26) {
-    ctx.strokeStyle = 'rgba(120, 68, 26, 0.16)';
+    ctx.strokeStyle = isMoon ? 'rgba(28, 32, 40, 0.22)' : 'rgba(120, 68, 26, 0.16)';
     bctx.strokeStyle = '#626262';
     ctx.lineWidth = bctx.lineWidth = 5;
     ctx.beginPath(); bctx.beginPath();
@@ -433,14 +804,16 @@ function createSandTextures() {
     ctx.stroke(); bctx.stroke();
   }
 
-  for (let i = 0; i < 8500; i++) {
+  for (let i = 0; i < 9500; i++) {
     const x = Math.random() * 512;
     const y = Math.random() * 512;
     const sz = 1 + Math.random() * 2.8;
     const shade = Math.random();
-    ctx.fillStyle = shade > 0.5 ? `rgba(248,214,162,${0.25 * shade})` : `rgba(98,52,18,${0.32 * (1 - shade)})`;
+    ctx.fillStyle = isMoon
+      ? (shade > 0.5 ? `rgba(215,224,238,${0.22 * shade})` : `rgba(24,28,36,${0.36 * (1 - shade)})`)
+      : (shade > 0.5 ? `rgba(248,214,162,${0.25 * shade})` : `rgba(98,52,18,${0.32 * (1 - shade)})`);
     ctx.fillRect(x, y, sz, sz);
-    const bv = Math.floor(75 + shade * 115);
+    const bv = Math.floor(65 + shade * 135);
     bctx.fillStyle = `rgb(${bv},${bv},${bv})`;
     bctx.fillRect(x, y, sz, sz);
   }
@@ -452,7 +825,8 @@ function createSandTextures() {
   return { map, bump };
 }
 
-function createRoadTextures() {
+function createRoadTextures(stage = 'desert') {
+  const isMoon = stage === 'moon';
   const c = document.createElement('canvas');
   c.width = 512; c.height = 512;
   const ctx = c.getContext('2d');
@@ -461,30 +835,40 @@ function createRoadTextures() {
   const bctx = b.getContext('2d');
 
   const g = ctx.createLinearGradient(0, 0, 512, 0);
-  g.addColorStop(0, '#8f5d32');
-  g.addColorStop(0.12, '#a97442');
-  g.addColorStop(0.5, '#ba844f');
-  g.addColorStop(0.88, '#a97442');
-  g.addColorStop(1, '#8f5d32');
+  if (isMoon) {
+    g.addColorStop(0, '#494e58');
+    g.addColorStop(0.12, '#5c626e');
+    g.addColorStop(0.5, '#6d7482');
+    g.addColorStop(0.88, '#5c626e');
+    g.addColorStop(1, '#494e58');
+  } else {
+    g.addColorStop(0, '#8f5d32');
+    g.addColorStop(0.12, '#a97442');
+    g.addColorStop(0.5, '#ba844f');
+    g.addColorStop(0.88, '#a97442');
+    g.addColorStop(1, '#8f5d32');
+  }
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, 512, 512);
 
   bctx.fillStyle = '#808080';
   bctx.fillRect(0, 0, 512, 512);
 
-  ctx.fillStyle = 'rgba(72, 42, 18, 0.38)';
+  ctx.fillStyle = isMoon ? 'rgba(22, 26, 34, 0.45)' : 'rgba(72, 42, 18, 0.38)';
   bctx.fillStyle = '#525252';
   [98, 172, 306, 380].forEach((x) => {
     ctx.fillRect(x, 0, 34, 512);
     bctx.fillRect(x, 0, 34, 512);
   });
 
-  for (let i = 0; i < 8500; i++) {
+  for (let i = 0; i < 9000; i++) {
     const x = Math.random() * 512;
     const y = Math.random() * 512;
     const sz = 1 + Math.random() * 2.4;
     const shade = Math.random();
-    ctx.fillStyle = shade > 0.55 ? 'rgba(245,212,165,0.22)' : 'rgba(66,38,14,0.3)';
+    ctx.fillStyle = isMoon
+      ? (shade > 0.55 ? 'rgba(218,226,240,0.2)' : 'rgba(20,24,32,0.34)')
+      : (shade > 0.55 ? 'rgba(245,212,165,0.22)' : 'rgba(66,38,14,0.3)');
     ctx.fillRect(x, y, sz, sz);
     const bv = Math.floor(65 + shade * 130);
     bctx.fillStyle = `rgb(${bv},${bv},${bv})`;
@@ -499,7 +883,8 @@ function createRoadTextures() {
   return { map, bump };
 }
 
-function createRockTextures() {
+function createRockTextures(stage = 'desert') {
+  const isMoon = stage === 'moon';
   const c = document.createElement('canvas');
   c.width = 512; c.height = 512;
   const ctx = c.getContext('2d');
@@ -507,28 +892,24 @@ function createRockTextures() {
   b.width = 512; b.height = 512;
   const bctx = b.getContext('2d');
 
-  ctx.fillStyle = '#8b4d29';
+  ctx.fillStyle = isMoon ? '#555b66' : '#8b4d29';
   ctx.fillRect(0, 0, 512, 512);
   bctx.fillStyle = '#808080';
   bctx.fillRect(0, 0, 512, 512);
 
-  // Estratos de arenito
   for (let y = 0; y < 512; y += 14 + Math.floor(Math.random() * 18)) {
     const h = 6 + Math.random() * 14;
     const tone = Math.random();
-    ctx.fillStyle = tone < 0.33
-      ? 'rgba(110, 54, 24, 0.55)'
-      : tone < 0.66
-        ? 'rgba(165, 96, 52, 0.45)'
-        : 'rgba(78, 38, 18, 0.5)';
+    ctx.fillStyle = isMoon
+      ? (tone < 0.33 ? 'rgba(68, 74, 86, 0.55)' : tone < 0.66 ? 'rgba(116, 124, 138, 0.45)' : 'rgba(34, 38, 46, 0.55)')
+      : (tone < 0.33 ? 'rgba(110, 54, 24, 0.55)' : tone < 0.66 ? 'rgba(165, 96, 52, 0.45)' : 'rgba(78, 38, 18, 0.5)');
     ctx.fillRect(0, y, 512, h);
     const bv = Math.floor(60 + tone * 140);
     bctx.fillStyle = `rgb(${bv},${bv},${bv})`;
     bctx.fillRect(0, y, 512, h);
   }
 
-  // Rachaduras
-  ctx.strokeStyle = 'rgba(42, 20, 10, 0.45)';
+  ctx.strokeStyle = isMoon ? 'rgba(18, 22, 30, 0.52)' : 'rgba(42, 20, 10, 0.45)';
   bctx.strokeStyle = '#303030';
   for (let i = 0; i < 28; i++) {
     ctx.lineWidth = 1.5 + Math.random() * 2.5;
@@ -550,7 +931,9 @@ function createRockTextures() {
     const y = Math.random() * 512;
     const sz = 1 + Math.random() * 2.6;
     const v = Math.random();
-    ctx.fillStyle = v > 0.5 ? 'rgba(218, 152, 98, 0.16)' : 'rgba(45, 22, 10, 0.2)';
+    ctx.fillStyle = isMoon
+      ? (v > 0.5 ? 'rgba(195, 206, 224, 0.16)' : 'rgba(20, 24, 32, 0.25)')
+      : (v > 0.5 ? 'rgba(218, 152, 98, 0.16)' : 'rgba(45, 22, 10, 0.2)');
     ctx.fillRect(x, y, sz, sz);
   }
 
@@ -560,43 +943,129 @@ function createRockTextures() {
   return { map, bump };
 }
 
+function createMilkyWaySkyTexture() {
+  const c = document.createElement('canvas');
+  c.width = 2048; c.height = 1024;
+  const ctx = c.getContext('2d');
+
+  const skyGrad = ctx.createLinearGradient(0, 0, 0, 1024);
+  skyGrad.addColorStop(0.0, '#040712');
+  skyGrad.addColorStop(0.35, '#091026');
+  skyGrad.addColorStop(0.55, '#101830');
+  skyGrad.addColorStop(0.75, '#171d2e');
+  skyGrad.addColorStop(1.0, '#0b0e17');
+  ctx.fillStyle = skyGrad;
+  ctx.fillRect(0, 0, 2048, 1024);
+
+  ctx.save();
+  ctx.translate(1024, 440);
+  ctx.rotate(-0.34);
+  const mwGrad = ctx.createLinearGradient(0, -240, 0, 240);
+  mwGrad.addColorStop(0.0, 'rgba(60, 90, 160, 0)');
+  mwGrad.addColorStop(0.28, 'rgba(84, 118, 196, 0.14)');
+  mwGrad.addColorStop(0.5, 'rgba(186, 206, 248, 0.26)');
+  mwGrad.addColorStop(0.72, 'rgba(120, 92, 178, 0.14)');
+  mwGrad.addColorStop(1.0, 'rgba(60, 90, 160, 0)');
+  ctx.fillStyle = mwGrad;
+  ctx.fillRect(-1400, -240, 2800, 480);
+
+  for (let i = 0; i < 160; i++) {
+    const x = (Math.random() - 0.5) * 2400;
+    const y = (Math.random() - 0.5) * 190;
+    const r = 45 + Math.random() * 140;
+    const gBlob = ctx.createRadialGradient(x, y, 2, x, y, r);
+    const warm = Math.random() < 0.24;
+    gBlob.addColorStop(0, warm ? 'rgba(232, 196, 164, 0.08)' : 'rgba(155, 192, 255, 0.09)');
+    gBlob.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = gBlob;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+
+  for (let i = 0; i < 4200; i++) {
+    const x = Math.random() * 2048;
+    const y = Math.random() * 760;
+    const r = Math.random() < 0.92 ? (0.6 + Math.random() * 1.1) : (1.5 + Math.random() * 1.8);
+    const alpha = 0.35 + Math.random() * 0.65;
+    const tint = Math.random();
+    ctx.fillStyle = tint < 0.2 ? `rgba(180,215,255,${alpha})` : (tint < 0.35 ? `rgba(255,232,195,${alpha})` : `rgba(255,255,255,${alpha})`);
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.mapping = THREE.EquirectangularReflectionMapping;
+  return tex;
+}
+
+const milkyWayTex = createMilkyWaySkyTexture();
+
 /* -------- Cena, Câmera e Renderer -------- */
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0xd69658);
-scene.fog = new THREE.Fog(0xcf8c4d, 260, 1700);
+scene.background = new THREE.Color(0x091026);
+scene.fog = new THREE.Fog(0x161d2e, 340, 2000);
 
 const skyGeo = new THREE.SphereGeometry(2200, 48, 32);
 const skyLoader = new THREE.TextureLoader();
 const skyMat = new THREE.MeshBasicMaterial({
   side: THREE.BackSide,
   fog: false,
+  map: milkyWayTex,
   color: 0xffffff
 });
 const skyDome = new THREE.Mesh(skyGeo, skyMat);
+skyDome.rotation.order = 'YXZ';
 skyDome.rotation.y = Math.PI * 0.5;
-skyDome.visible = false;
+skyDome.rotation.z = 0.65;
+skyDome.rotation.x = 0.25;
+skyDome.visible = true;
 scene.add(skyDome);
 
-function applySkyTexture(tex) {
+let desertSkyTexture = null;
+let moonSkyTexture = null;
+
+function applyDesertSkyTexture(tex) {
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.mapping = THREE.EquirectangularReflectionMapping;
-  skyMat.map = tex;
-  skyMat.needsUpdate = true;
-  skyDome.visible = true;
-  scene.fog = new THREE.Fog(0x7c3318, 320, 1950);
+  desertSkyTexture = tex;
+  if (currentStage === 'desert') {
+    skyMat.map = desertSkyTexture;
+    skyMat.needsUpdate = true;
+    skyDome.visible = true;
+    scene.fog = new THREE.Fog(0x7c3318, 320, 1950);
+  }
+}
+
+function applyMoonSkyTexture(tex) {
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.mapping = THREE.EquirectangularReflectionMapping;
+  moonSkyTexture = tex;
+  if (currentStage === 'moon') {
+    skyMat.map = moonSkyTexture;
+    skyMat.needsUpdate = true;
+    skyDome.visible = true;
+    scene.fog = new THREE.Fog(0x161d2e, 340, 2000);
+  }
 }
 
 if (window.SKY_B64) {
   const skyImg = new Image();
-  skyImg.onload = () => applySkyTexture(new THREE.CanvasTexture(skyImg));
-  skyImg.onerror = () => { skyDome.visible = false; };
-  skyImg.src = window.SKY_B64.startsWith('data:')
-    ? window.SKY_B64
-    : `data:image/jpeg;base64,${window.SKY_B64}`;
+  skyImg.onload = () => applyDesertSkyTexture(new THREE.CanvasTexture(skyImg));
+  skyImg.src = window.SKY_B64.startsWith('data:') ? window.SKY_B64 : `data:image/jpeg;base64,${window.SKY_B64}`;
 } else {
-  skyLoader.load('./sky.jpg', (tex) => applySkyTexture(tex), undefined, () => {
-    skyDome.visible = false;
-  });
+  skyLoader.load('./sky.jpg', (tex) => applyDesertSkyTexture(tex), undefined, () => {});
+}
+
+if (window.MOON_SKY_B64) {
+  const moonSkyImg = new Image();
+  moonSkyImg.onload = () => applyMoonSkyTexture(new THREE.CanvasTexture(moonSkyImg));
+  moonSkyImg.src = window.MOON_SKY_B64.startsWith('data:') ? window.MOON_SKY_B64 : `data:image/jpeg;base64,${window.MOON_SKY_B64}`;
+} else {
+  skyLoader.load('./moon_sky.jpg', (tex) => applyMoonSkyTexture(tex), undefined, () => {});
 }
 
 const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.5, 3200);
@@ -615,11 +1084,10 @@ renderer.toneMappingExposure = 0.98;
 renderer.domElement.addEventListener('webglcontextlost', (e) => e.preventDefault());
 document.body.appendChild(renderer.domElement);
 
-// Luz ambiente hemisférica mais clara e chão mais quente (areia refletindo luz)
-scene.add(new THREE.HemisphereLight(0xfff0d6, 0xb07a4a, 1.25));
+const hemiLight = new THREE.HemisphereLight(0x88a8e8, 0x3b404c, 1.15);
+scene.add(hemiLight);
 
-// Sol principal (um pouco menos contrastado para não estourar a diferença luz/sombra)
-const sun = new THREE.DirectionalLight(0xffdca0, 2.4);
+const sun = new THREE.DirectionalLight(0xeef4ff, 2.25);
 sun.position.set(-420, 600, -320);
 sun.castShadow = true;
 sun.shadow.mapSize.set(1024, 1024);
@@ -628,8 +1096,7 @@ sun.shadow.camera.top = 900; sun.shadow.camera.bottom = -900;
 sun.shadow.camera.far = 2000;
 scene.add(sun);
 
-// Luz de preenchimento (sem sombra) que acompanha a câmera para iluminar a traseira dos carros
-const camFillLight = new THREE.DirectionalLight(0xfff1dc, 0.85);
+const camFillLight = new THREE.DirectionalLight(0xcfe0ff, 0.72);
 camFillLight.position.set(0, 10, -20);
 scene.add(camFillLight);
 scene.add(camFillLight.target);
@@ -641,41 +1108,14 @@ const sunDisc = new THREE.Mesh(
 sunDisc.position.set(-900, 480, -1400);
 scene.add(sunDisc);
 
-/* -------- Solo (Areia do Deserto + Anel de Dunas 360°) -------- */
-const sandTex = createSandTextures();
-const sandMat = new THREE.MeshStandardMaterial({ map: sandTex.map, bumpMap: sandTex.bump, bumpScale: 1.15, roughness: 0.96 });
-const groundGeo = new THREE.PlaneGeometry(5200, 5200, 128, 128);
-groundGeo.rotateX(-Math.PI / 2);
-
-const gPos = groundGeo.attributes.position;
-for (let i = 0; i < gPos.count; i++) {
-  const x = gPos.getX(i);
-  const z = gPos.getZ(i);
-  const dist = Math.hypot(x, z);
-  let y = -0.3;
-
-  if (dist > 860) {
-    const angle = Math.atan2(z, x);
-    const edgeT = THREE.MathUtils.clamp((dist - 860) / 1340, 0, 1);
-    const smoothT = edgeT * edgeT * (3 - 2 * edgeT);
-    const ridge1 = Math.sin(angle * 5.0 + dist * 0.0022) * 0.5 + 0.5;
-    const ridge2 = Math.cos(angle * 9.0 - dist * 0.0031 + 1.4) * 0.5 + 0.5;
-    const wave = Math.sin(x * 0.0028 + z * 0.0019) * Math.cos(z * 0.0025 - x * 0.0016);
-    const ridgeHeight = 85 + ridge1 * 90 + ridge2 * 45 + (wave * 0.5 + 0.5) * 60;
-    y = -0.3 + smoothT * ridgeHeight;
-  }
-  gPos.setY(i, y);
-}
-groundGeo.computeVertexNormals();
-
-const ground = new THREE.Mesh(groundGeo, sandMat);
-ground.receiveShadow = true;
-scene.add(ground);
-
-/* -------- Pista Longa e Larga (SEM zebra amarela) -------- */
+/* -------- Pistas Totalmente Independentes (Deserto & Lua) -------- */
+const GROUND_Y = -0.3;
 const ROAD_W = 44;
 const HALF_W = ROAD_W / 2;
-const DEFAULT_TRACK_POINTS = [
+const EMBANKMENT_W = 28;
+const SEGMENTS = 900;
+
+const DEFAULT_DESERT_TRACK_POINTS = [
   new THREE.Vector3(0, 0.4, -640),
   new THREE.Vector3(380, 6.4, -640),
   new THREE.Vector3(670, 22.4, -490),
@@ -692,32 +1132,251 @@ const DEFAULT_TRACK_POINTS = [
   new THREE.Vector3(-420, 0.4, -580)
 ];
 
-const TRACK_STORAGE_KEY = 'kart_coast_3d_desert_track_v14';
-function loadSavedTrackPoints() {
-  try {
-    const raw = localStorage.getItem(TRACK_STORAGE_KEY);
-    if (!raw) return DEFAULT_TRACK_POINTS.map((v) => v.clone());
-    const arr = JSON.parse(raw);
-    if (Array.isArray(arr) && arr.length >= 4) {
-      return arr.map((pt) => new THREE.Vector3(pt.x, pt.y ?? 0.4, pt.z));
-    }
-  } catch (e) {}
-  return DEFAULT_TRACK_POINTS.map((v) => v.clone());
+const DEFAULT_MOON_TRACK_POINTS = [
+  new THREE.Vector3(0, 0.4, -640),
+  new THREE.Vector3(380, 6.4, -640),
+  new THREE.Vector3(670, 22.4, -490),
+  new THREE.Vector3(710, 30.4, -120),
+  new THREE.Vector3(620, 14.4, 240),
+  new THREE.Vector3(410, 2.4, 380),
+  new THREE.Vector3(240, 0.4, 140),
+  new THREE.Vector3(60, 8.4, 310),
+  new THREE.Vector3(-40, 20.4, 610),
+  new THREE.Vector3(-360, 26.4, 690),
+  new THREE.Vector3(-640, 12.4, 480),
+  new THREE.Vector3(-700, 0.4, 110),
+  new THREE.Vector3(-630, 0.4, -260),
+  new THREE.Vector3(-420, 0.4, -580)
+];
+
+// Armazenamento estritamente em memória e isolado por fase (não carrega nada do localStorage)
+const stageTracks = {
+  desert: DEFAULT_DESERT_TRACK_POINTS.map((v) => v.clone()),
+  moon: DEFAULT_MOON_TRACK_POINTS.map((v) => v.clone())
+};
+
+function getDefaultPointsForStage(stage) {
+  return (stage === 'moon' ? DEFAULT_MOON_TRACK_POINTS : DEFAULT_DESERT_TRACK_POINTS).map((v) => v.clone());
 }
 
-let trackPoints = loadSavedTrackPoints();
+let trackPoints = stageTracks[currentStage];
 let trackCurve = new THREE.CatmullRomCurve3(trackPoints, true, 'catmullrom', 0.45);
-const SEGMENTS = 900;
+
+const CRATER_CFG = {
+  cx: -666.7,
+  cz: 315.5,
+  rimRadius: 210,
+  floorRadius: 95,
+  outerSlopeWidth: 140,
+  rimHeight: 24,
+  floorDepth: 20
+};
+
+function smoothstep01(t) {
+  const x = THREE.MathUtils.clamp(t, 0, 1);
+  return x * x * (3 - 2 * x);
+}
+
+// Altura natural da cratera (borda elevada acima do terreno base, paredes internas e fundo reto)
+function getCraterNaturalHeight(x, z, stage = currentStage) {
+  if (stage !== 'moon') return GROUND_Y;
+  const d = Math.hypot(x - CRATER_CFG.cx, z - CRATER_CFG.cz);
+  const rRim = CRATER_CFG.rimRadius;
+  const rFloor = CRATER_CFG.floorRadius;
+  const rOuter = rRim + CRATER_CFG.outerSlopeWidth;
+
+  if (d >= rOuter) return GROUND_Y;
+
+  if (d > rRim) {
+    const tOut = (d - rRim) / CRATER_CFG.outerSlopeWidth;
+    return GROUND_Y + CRATER_CFG.rimHeight * (1 - smoothstep01(tOut));
+  }
+
+  if (d > rFloor) {
+    const tIn = (d - rFloor) / (rRim - rFloor);
+    const floorY = GROUND_Y - CRATER_CFG.floorDepth;
+    const rimY = GROUND_Y + CRATER_CFG.rimHeight;
+    return THREE.MathUtils.lerp(floorY, rimY, smoothstep01(tIn));
+  }
+
+  return GROUND_Y - CRATER_CFG.floorDepth;
+}
+
+function nearestTrackInfo(x, z) {
+  let bestDistSq = Infinity;
+  let bestT = 0;
+  let bestPt = null;
+  const samples = SEGMENTS;
+  for (let i = 0; i < samples; i++) {
+    const t = i / samples;
+    const pt = trackCurve.getPointAt(t);
+    const dx = x - pt.x;
+    const dz = z - pt.z;
+    const dSq = dx * dx + dz * dz;
+    if (dSq < bestDistSq) {
+      bestDistSq = dSq;
+      bestT = t;
+      bestPt = pt;
+    }
+  }
+  return { t: bestT, dist: Math.sqrt(bestDistSq), pt: bestPt };
+}
+
+// Calcula a altura da pista no ponto (x, z), esculpindo o perfil da cratera na Lua
+function getTrackProfileY(x, z, stage = currentStage) {
+  const info = nearestTrackInfo(x, z);
+  const baseY = info.pt ? info.pt.y : 0.4;
+  if (stage !== 'moon') return baseY;
+
+  const rRim = CRATER_CFG.rimRadius;
+  const rFloor = CRATER_CFG.floorRadius;
+  const rOuter = rRim + CRATER_CFG.outerSlopeWidth;
+
+  const dCenter = Math.hypot(x - CRATER_CFG.cx, z - CRATER_CFG.cz);
+  if (dCenter >= rOuter + 60) return baseY;
+
+  const zoneBlend = 1 - smoothstep01((dCenter - (rOuter - 10)) / 70);
+  let profileY = baseY;
+
+  if (dCenter > rRim) {
+    const tOut = (dCenter - rRim) / CRATER_CFG.outerSlopeWidth;
+    profileY = GROUND_Y + CRATER_CFG.rimHeight * (1 - smoothstep01(tOut));
+  } else if (dCenter > rFloor) {
+    const tIn = (dCenter - rFloor) / (rRim - rFloor);
+    profileY = THREE.MathUtils.lerp(GROUND_Y - CRATER_CFG.floorDepth, GROUND_Y + CRATER_CFG.rimHeight, smoothstep01(tIn));
+  } else {
+    profileY = GROUND_Y - CRATER_CFG.floorDepth;
+  }
+
+  return THREE.MathUtils.lerp(baseY, profileY, zoneBlend);
+}
+
+// Função isolada e exata da v27 para o terreno do Deserto
+function getDesertTerrainHeightAt(x, z) {
+  const dist = Math.hypot(x, z);
+  let y = -0.3;
+
+  if (dist > 860) {
+    const angle = Math.atan2(z, x);
+    const edgeT = THREE.MathUtils.clamp((dist - 860) / 1340, 0, 1);
+    const smoothT = edgeT * edgeT * (3 - 2 * edgeT);
+    const ridge1 = Math.sin(angle * 5.0 + dist * 0.0022) * 0.5 + 0.5;
+    const ridge2 = Math.cos(angle * 9.0 - dist * 0.0031 + 1.4) * 0.5 + 0.5;
+    const wave = Math.sin(x * 0.0028 + z * 0.0019) * Math.cos(z * 0.0025 - x * 0.0016);
+    const ridgeHeight = 85 + ridge1 * 90 + ridge2 * 45 + (wave * 0.5 + 0.5) * 60;
+    y = -0.3 + smoothT * ridgeHeight;
+  }
+  return y;
+}
+
+// Fonte única de verdade para o terreno (Deserto 100% isolado da Lua)
+function getTerrainHeightAt(x, z, stage = currentStage) {
+  if (stage === 'desert') return getDesertTerrainHeightAt(x, z);
+  const isMoon = stage === 'moon';
+  const dist = Math.hypot(x, z);
+  let y = GROUND_Y;
+
+  if (dist > 860) {
+    const angle = Math.atan2(z, x);
+    const edgeT = THREE.MathUtils.clamp((dist - 860) / 1340, 0, 1);
+    const smoothT = edgeT * edgeT * (3 - 2 * edgeT);
+    const ridge1 = Math.sin(angle * 5.0 + dist * 0.0022) * 0.5 + 0.5;
+    const ridge2 = Math.cos(angle * 9.0 - dist * 0.0031 + 1.4) * 0.5 + 0.5;
+    const wave = Math.sin(x * 0.0028 + z * 0.0019) * Math.cos(z * 0.0025 - x * 0.0016);
+    const ridgeHeight = isMoon
+      ? (28 + ridge1 * 32 + ridge2 * 16 + (wave * 0.5 + 0.5) * 20)
+      : (85 + ridge1 * 90 + ridge2 * 45 + (wave * 0.5 + 0.5) * 60);
+    y = GROUND_Y + smoothT * ridgeHeight;
+  } else if (isMoon && dist > 260) {
+    const craterWave = Math.sin(x * 0.012) * Math.cos(z * 0.012);
+    y = GROUND_Y + craterWave * 0.55;
+  }
+
+  if (isMoon) {
+    const craterY = getCraterNaturalHeight(x, z, stage);
+    const dCrater = Math.hypot(x - CRATER_CFG.cx, z - CRATER_CFG.cz);
+    const rOuter = CRATER_CFG.rimRadius + CRATER_CFG.outerSlopeWidth;
+    if (dCrater < rOuter) {
+      const w = 1 - smoothstep01((dCrater - (rOuter - 24)) / 24);
+      y = THREE.MathUtils.lerp(y, craterY, w);
+    }
+
+    const tr = nearestTrackInfo(x, z);
+    const corridor = HALF_W + EMBANKMENT_W + 24;
+    if (tr.dist < corridor) {
+      const roadY = getTrackProfileY(x, z, stage);
+      const tBlend = 1 - smoothstep01((tr.dist - (HALF_W + 4)) / (corridor - (HALF_W + 4)));
+      y = THREE.MathUtils.lerp(y, Math.min(y, roadY), tBlend * 0.85);
+    }
+  }
+
+  return y;
+}
+
+/* -------- Solo (Dunas 360° + Cratera Integrada) -------- */
+let sandTex = createSandTextures('moon');
+const sandMat = new THREE.MeshStandardMaterial({ map: sandTex.map, bumpMap: sandTex.bump, bumpScale: 1.15, roughness: 0.96 });
+const groundGeo = new THREE.PlaneGeometry(5200, 5200, 192, 192);
+groundGeo.rotateX(-Math.PI / 2);
+
+function rebuildGroundDunes(stage) {
+  if (stage === 'desert') return;
+  const gPos = groundGeo.attributes.position;
+  for (let i = 0; i < gPos.count; i++) {
+    const x = gPos.getX(i);
+    const z = gPos.getZ(i);
+    gPos.setY(i, getTerrainHeightAt(x, z, stage));
+  }
+  groundGeo.computeVertexNormals();
+}
+rebuildGroundDunes('moon');
+
+const ground = new THREE.Mesh(groundGeo, sandMat);
+ground.receiveShadow = true;
+scene.add(ground);
+
+// Malha de terreno 100% isolada para o Deserto (restaurada da v27: 5200x5200, 128x128)
+const desertSandTex = createSandTextures('desert');
+const desertSandMat = new THREE.MeshStandardMaterial({ map: desertSandTex.map, bumpMap: desertSandTex.bump, bumpScale: 1.15, roughness: 0.96 });
+const desertGroundGeo = new THREE.PlaneGeometry(5200, 5200, 128, 128);
+desertGroundGeo.rotateX(-Math.PI / 2);
+{
+  const dgPos = desertGroundGeo.attributes.position;
+  for (let i = 0; i < dgPos.count; i++) {
+    dgPos.setY(i, getDesertTerrainHeightAt(dgPos.getX(i), dgPos.getZ(i)));
+  }
+  desertGroundGeo.computeVertexNormals();
+}
+const desertGroundMesh = new THREE.Mesh(desertGroundGeo, desertSandMat);
+desertGroundMesh.receiveShadow = true;
+desertGroundMesh.visible = false;
+scene.add(desertGroundMesh);
+
+/* -------- Pista Longa e Larga -------- */
 const trackMeshesGroup = new THREE.Group();
 scene.add(trackMeshesGroup);
 
 function getTrackFrame(t, lane = 0) {
   const tt = ((t % 1) + 1) % 1;
-  const center = trackCurve.getPointAt(tt);
-  const fullTan = trackCurve.getTangentAt(tt).normalize();
-  const tan = fullTan.clone().setY(0).normalize();
+  const rawCenter = trackCurve.getPointAt(tt);
+  const centerY = currentStage === 'moon'
+    ? getTrackProfileY(rawCenter.x, rawCenter.z, currentStage)
+    : rawCenter.y;
+  const center = new THREE.Vector3(rawCenter.x, centerY, rawCenter.z);
+
+  const eps = 0.002;
+  const pPrev = trackCurve.getPointAt(((tt - eps) % 1 + 1) % 1);
+  const pNext = trackCurve.getPointAt((tt + eps) % 1);
+  const yPrev = currentStage === 'moon' ? getTrackProfileY(pPrev.x, pPrev.z, currentStage) : pPrev.y;
+  const yNext = currentStage === 'moon' ? getTrackProfileY(pNext.x, pNext.z, currentStage) : pNext.y;
+  const dx = pNext.x - pPrev.x;
+  const dz = pNext.z - pPrev.z;
+  const horizLen = Math.hypot(dx, dz) || 1;
+  const tan = new THREE.Vector3(dx / horizLen, 0, dz / horizLen);
+  const fullTan = new THREE.Vector3(dx, yNext - yPrev, dz).normalize();
   const right = new THREE.Vector3().crossVectors(tan, new THREE.Vector3(0, 1, 0)).normalize();
   const pos = center.clone().addScaledVector(right, lane);
+  pos.y = center.y;
   return { pos, tan, fullTan, right, center };
 }
 
@@ -728,8 +1387,12 @@ function buildRibbon(innerOffset, outerOffset, material, y = 0.04, repeatV = 1, 
     const f = getTrackFrame(t);
     const a = f.center.clone().addScaledVector(f.right, innerOffset);
     const b = f.center.clone().addScaledVector(f.right, outerOffset);
-    const yA = (skirtDrop === 'ground' && innerOffset < 0) ? -0.3 : (a.y + y);
-    const yB = (skirtDrop === 'ground' && outerOffset > 0) ? -0.3 : (b.y + y);
+    const yA = (skirtDrop === 'ground' && innerOffset < 0)
+      ? Math.min(getTerrainHeightAt(a.x, a.z, currentStage), a.y - 18)
+      : (getTrackProfileY(a.x, a.z, currentStage) + y);
+    const yB = (skirtDrop === 'ground' && outerOffset > 0)
+      ? Math.min(getTerrainHeightAt(b.x, b.z, currentStage), b.y - 18)
+      : (getTrackProfileY(b.x, b.z, currentStage) + y);
     verts.push(a.x, yA, a.z);
     verts.push(b.x, yB, b.z);
     const v = (i / SEGMENTS) * repeatV;
@@ -750,10 +1413,8 @@ function buildRibbon(innerOffset, outerOffset, material, y = 0.04, repeatV = 1, 
   return mesh;
 }
 
-const roadTex = createRoadTextures();
+let roadTex = createRoadTextures('moon');
 const roadMat = new THREE.MeshStandardMaterial({ map: roadTex.map, bumpMap: roadTex.bump, bumpScale: 0.75, roughness: 0.92 });
-const EMBANKMENT_W = 28;
-const GROUND_Y = -0.3;
 const embankmentMat = new THREE.MeshStandardMaterial({ map: sandTex.map, bumpMap: sandTex.bump, bumpScale: 0.95, roughness: 0.98 });
 
 /* -------- Boost Pads e Slow Pads -------- */
@@ -771,13 +1432,9 @@ function createChevronPadTexture(bgColor, colors, pointForward = true) {
     ctx.lineJoin = 'round';
     ctx.beginPath();
     if (pointForward) {
-      ctx.moveTo(32, y + 54);
-      ctx.lineTo(128, y);
-      ctx.lineTo(224, y + 54);
+      ctx.moveTo(32, y + 54); ctx.lineTo(128, y); ctx.lineTo(224, y + 54);
     } else {
-      ctx.moveTo(32, y);
-      ctx.lineTo(128, y + 54);
-      ctx.lineTo(224, y);
+      ctx.moveTo(32, y); ctx.lineTo(128, y + 54); ctx.lineTo(224, y);
     }
     ctx.stroke();
   };
@@ -838,14 +1495,14 @@ function rebuildTrackGeometry() {
     if (ch.geometry) ch.geometry.dispose();
   }
   trackCurve = new THREE.CatmullRomCurve3(trackPoints, true, 'catmullrom', 0.45);
-  buildRibbon(-HALF_W, HALF_W, roadMat, 0.05, 28);
-  buildRibbon(-HALF_W - EMBANKMENT_W, -HALF_W, embankmentMat, 0.02, 1, 'ground');
-  buildRibbon(HALF_W, HALF_W + EMBANKMENT_W, embankmentMat, 0.02, 1, 'ground');
+  buildRibbon(-HALF_W, HALF_W, roadMat, 0.08, 28);
+  buildRibbon(-HALF_W - EMBANKMENT_W, -HALF_W, embankmentMat, 0.04, 1, 'ground');
+  buildRibbon(HALF_W, HALF_W + EMBANKMENT_W, embankmentMat, 0.04, 1, 'ground');
 
   boostPads.forEach((bp) => {
     const f = getTrackFrame(bp.t, bp.lane);
     const m = new THREE.Mesh(new THREE.PlaneGeometry(bp.width, 16), boostPadMat);
-    m.position.copy(f.pos).add(new THREE.Vector3(0, 0.22, 0));
+    m.position.copy(f.pos).add(new THREE.Vector3(0, 0.24, 0));
     m.rotation.order = 'YXZ';
     m.rotation.y = Math.atan2(f.tan.x, f.tan.z);
     m.rotation.x = -Math.PI / 2 - Math.asin(THREE.MathUtils.clamp(f.fullTan.y, -0.5, 0.5));
@@ -855,7 +1512,7 @@ function rebuildTrackGeometry() {
   slowPads.forEach((sp) => {
     const f = getTrackFrame(sp.t, sp.lane);
     const m = new THREE.Mesh(new THREE.PlaneGeometry(sp.width, 16), slowPadMat);
-    m.position.copy(f.pos).add(new THREE.Vector3(0, 0.22, 0));
+    m.position.copy(f.pos).add(new THREE.Vector3(0, 0.24, 0));
     m.rotation.order = 'YXZ';
     m.rotation.y = Math.atan2(f.tan.x, f.tan.z);
     m.rotation.x = -Math.PI / 2 - Math.asin(THREE.MathUtils.clamp(f.fullTan.y, -0.5, 0.5));
@@ -887,7 +1544,12 @@ rebuildTrackGeometry();
 
 /* -------- Cenário: Rochas Detalhadas e Colisão -------- */
 const trackSamples = [];
-for (let i = 0; i < 180; i++) trackSamples.push(trackCurve.getPointAt(i / 180));
+function refreshTrackSamples() {
+  trackSamples.length = 0;
+  for (let i = 0; i < 180; i++) trackSamples.push(trackCurve.getPointAt(i / 180));
+}
+refreshTrackSamples();
+
 function isFarFromTrack(x, z, minDist) {
   const minDistSq = minDist * minDist;
   for (let i = 0; i < trackSamples.length; i++) {
@@ -898,14 +1560,16 @@ function isFarFromTrack(x, z, minDist) {
   return true;
 }
 
-const rockTex = createRockTextures();
-const desertRockMats = [
-  new THREE.MeshStandardMaterial({ map: rockTex.map, bumpMap: rockTex.bump, bumpScale: 0.9, color: 0xd4956a, roughness: 0.94 }),
-  new THREE.MeshStandardMaterial({ map: rockTex.map, bumpMap: rockTex.bump, bumpScale: 0.85, color: 0xc47e4f, roughness: 0.95 }),
-  new THREE.MeshStandardMaterial({ map: rockTex.map, bumpMap: rockTex.bump, bumpScale: 0.95, color: 0xa6633b, roughness: 0.96 })
+let rockTex = createRockTextures('moon');
+const rockMats = [
+  new THREE.MeshStandardMaterial({ map: rockTex.map, bumpMap: rockTex.bump, bumpScale: 0.9, color: 0x9aa3b2, roughness: 0.94 }),
+  new THREE.MeshStandardMaterial({ map: rockTex.map, bumpMap: rockTex.bump, bumpScale: 0.85, color: 0x7c8594, roughness: 0.95 }),
+  new THREE.MeshStandardMaterial({ map: rockTex.map, bumpMap: rockTex.bump, bumpScale: 0.95, color: 0x626b78, roughness: 0.96 })
 ];
 
 const rockColliders = [];
+const rocksGroup = new THREE.Group();
+scene.add(rocksGroup);
 
 function createDetailedRockGeometry(radius, seed) {
   const geo = new THREE.IcosahedronGeometry(radius, 2);
@@ -924,53 +1588,51 @@ function createDetailedRockGeometry(radius, seed) {
   return geo;
 }
 
-function makeDesertMesa(x, z, scale = 1) {
-  const g = new THREE.Group();
-  const mat = desertRockMats[Math.floor(Math.random() * desertRockMats.length)];
-  const seed = Math.random() * 100;
-  const rockGeo = createDetailedRockGeometry(11.5 * scale, seed);
-  const rock = new THREE.Mesh(rockGeo, mat);
-  const sx = 1.25 + Math.random() * 0.45;
-  const sy = 0.78 + Math.random() * 0.85;
-  const sz = 1.1 + Math.random() * 0.4;
-  rock.scale.set(sx, sy, sz);
-  rock.position.y = 5.6 * scale * sy;
-  rock.rotation.set((Math.random() - 0.5) * 0.16, Math.random() * Math.PI * 2, (Math.random() - 0.5) * 0.16);
-  rock.castShadow = true;
-  rock.receiveShadow = true;
-  g.add(rock);
+function populateRocks(stage) {
+  refreshTrackSamples();
+  while (rocksGroup.children.length > 0) rocksGroup.remove(rocksGroup.children[0]);
+  rockColliders.length = 0;
+  const isMoon = stage === 'moon';
+  for (let i = 0; i < 120; i++) {
+    const t = Math.random();
+    const side = Math.random() < 0.5 ? -1 : 1;
+    const dist = HALF_W + 38 + Math.random() * 270;
+    const f = getTrackFrame(t, side * dist);
+    if (!isFarFromTrack(f.pos.x, f.pos.z, HALF_W + 32)) continue;
+    if (isMoon && Math.hypot(f.pos.x - CRATER_CFG.cx, f.pos.z - CRATER_CFG.cz) < CRATER_CFG.rimRadius + 40) continue;
 
-  // Pedras menores na base para compor o cânion
-  const subCount = 1 + Math.floor(Math.random() * 2);
-  for (let i = 0; i < subCount; i++) {
-    const ang = Math.random() * Math.PI * 2;
-    const subScale = 0.32 + Math.random() * 0.28;
-    const sub = new THREE.Mesh(createDetailedRockGeometry(10 * scale * subScale, seed + i * 7.3), mat);
-    sub.position.set(Math.cos(ang) * 9.5 * scale, 2.5 * scale * subScale, Math.sin(ang) * 9.5 * scale);
-    sub.castShadow = true;
-    sub.receiveShadow = true;
-    g.add(sub);
-  }
+    const scale = isMoon ? (0.9 + Math.random() * 1.8) * 0.25 : (0.9 + Math.random() * 1.8);
+    const g = new THREE.Group();
+    const mat = rockMats[Math.floor(Math.random() * rockMats.length)];
+    const seed = Math.random() * 100;
+    const rock = new THREE.Mesh(createDetailedRockGeometry(11.5 * scale, seed), mat);
+    const sx = 1.25 + Math.random() * 0.45;
+    const sy = (isMoon ? 0.48 : 0.78) + Math.random() * (isMoon ? 0.42 : 0.85);
+    const sz = 1.1 + Math.random() * 0.4;
+    rock.scale.set(sx, sy, sz);
+    rock.position.y = 5.6 * scale * sy;
+    rock.rotation.set((Math.random() - 0.5) * 0.16, Math.random() * Math.PI * 2, (Math.random() - 0.5) * 0.16);
+    rock.castShadow = true;
+    rock.receiveShadow = true;
+    g.add(rock);
 
-  g.position.set(x, -0.3, z);
-  scene.add(g);
+    const subCount = 1 + Math.floor(Math.random() * 2);
+    for (let j = 0; j < subCount; j++) {
+      const ang = Math.random() * Math.PI * 2;
+      const subScale = 0.32 + Math.random() * 0.28;
+      const sub = new THREE.Mesh(createDetailedRockGeometry(10 * scale * subScale, seed + j * 7.3), mat);
+      sub.position.set(Math.cos(ang) * 9.5 * scale, 2.5 * scale * subScale, Math.sin(ang) * 9.5 * scale);
+      sub.castShadow = true;
+      sub.receiveShadow = true;
+      g.add(sub);
+    }
 
-  rockColliders.push({
-    x,
-    z,
-    radius: 10.5 * scale * Math.max(sx, sz) * 0.85
-  });
-}
-
-for (let i = 0; i < 120; i++) {
-  const t = Math.random();
-  const side = Math.random() < 0.5 ? -1 : 1;
-  const dist = HALF_W + 38 + Math.random() * 270;
-  const f = getTrackFrame(t, side * dist);
-  if (isFarFromTrack(f.pos.x, f.pos.z, HALF_W + 32)) {
-    makeDesertMesa(f.pos.x, f.pos.z, 0.9 + Math.random() * 1.8);
+    g.position.set(f.pos.x, getTerrainHeightAt(f.pos.x, f.pos.z, stage) - (isMoon ? 0.35 : 1.5), f.pos.z);
+    rocksGroup.add(g);
+    rockColliders.push({ x: f.pos.x, z: f.pos.z, radius: 10.5 * scale * Math.max(sx, sz) * 0.85 });
   }
 }
+populateRocks('moon');
 
 /* -------- Texturas Procedurais dos Carros -------- */
 function createWeatheredBodyTextures(baseHex, accentHex) {
@@ -1014,9 +1676,7 @@ function createCanopyTexture() {
   c.width = 256; c.height = 256;
   const ctx = c.getContext('2d');
   const g = ctx.createLinearGradient(0, 0, 256, 256);
-  g.addColorStop(0, '#0f2944');
-  g.addColorStop(0.5, '#070f18');
-  g.addColorStop(1, '#1e293b');
+  g.addColorStop(0, '#0f2944'); g.addColorStop(0.5, '#070f18'); g.addColorStop(1, '#1e293b');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, 256, 256);
   return new THREE.CanvasTexture(c);
@@ -1032,9 +1692,7 @@ function createTireTreadTextures() {
   ctx.lineWidth = 10;
   for (let y = -16; y < 144; y += 22) {
     ctx.beginPath();
-    ctx.moveTo(8, y + 10);
-    ctx.lineTo(64, y);
-    ctx.lineTo(120, y + 10);
+    ctx.moveTo(8, y + 10); ctx.lineTo(64, y); ctx.lineTo(120, y + 10);
     ctx.stroke();
   }
   const map = new THREE.CanvasTexture(c);
@@ -1106,7 +1764,6 @@ function makeKart(colorHex, accentHex, modelType = 'sabre') {
             if (child.isMesh) {
               child.castShadow = true;
               child.receiveShadow = true;
-              // Suaviza metalness alto em modelos GLB para não ficarem escuros sem environment map
               if (child.material && 'metalness' in child.material) {
                 child.material.metalness = Math.min(child.material.metalness, 0.35);
                 child.material.roughness = Math.max(child.material.roughness, 0.45);
@@ -1191,8 +1848,7 @@ function createSuperAura() {
   const innerMat = new THREE.MeshBasicMaterial({ color: 0xfffbe6, transparent: true, opacity: 0.68, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
 
   const baseRing = new THREE.Mesh(new THREE.RingGeometry(1.4, 3.3, 32), outerMat);
-  baseRing.rotation.x = -Math.PI / 2;
-  baseRing.position.y = 0.18;
+  baseRing.rotation.x = -Math.PI / 2; baseRing.position.y = 0.18;
   group.add(baseRing);
 
   const flames = [];
@@ -1204,8 +1860,7 @@ function createSuperAura() {
     const mat = i % 3 === 0 ? innerMat : (isInner ? midMat : outerMat);
     const mesh = new THREE.Mesh(new THREE.ConeGeometry(r, h, 5, 1, true), mat);
     mesh.position.set(Math.cos(angle) * (isInner ? 1.55 : 2.15), h * 0.42, Math.sin(angle) * (isInner ? 2.1 : 2.85));
-    mesh.rotation.z = -Math.cos(angle) * 0.18;
-    mesh.rotation.x = Math.sin(angle) * 0.14;
+    mesh.rotation.z = -Math.cos(angle) * 0.18; mesh.rotation.x = Math.sin(angle) * 0.14;
     group.add(mesh);
     flames.push({ mesh, baseY: h * 0.42, baseScaleX: 1, baseScaleY: 1, phase: Math.random() * Math.PI * 2, speed: 22 + Math.random() * 18 });
   }
@@ -1214,8 +1869,7 @@ function createSuperAura() {
   const rings = [];
   for (let i = 0; i < 3; i++) {
     const r = new THREE.Mesh(new THREE.RingGeometry(1.75, 2.25, 28), ringMat);
-    r.rotation.x = -Math.PI / 2;
-    r.position.y = 0.4 + i * 1.0;
+    r.rotation.x = -Math.PI / 2; r.position.y = 0.4 + i * 1.0;
     group.add(r);
     rings.push({ mesh: r, offset: i * 0.33 });
   }
@@ -1223,11 +1877,7 @@ function createSuperAura() {
   const bolts = [];
   const boltGeo = new THREE.BoxGeometry(0.1, 1.35, 0.1);
   const boltMat = new THREE.MeshBasicMaterial({ color: 0xfff8b3, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false });
-  for (let i = 0; i < 6; i++) {
-    const b = new THREE.Mesh(boltGeo, boltMat);
-    group.add(b);
-    bolts.push(b);
-  }
+  for (let i = 0; i < 6; i++) { const b = new THREE.Mesh(boltGeo, boltMat); group.add(b); bolts.push(b); }
 
   const light = new THREE.PointLight(0xffd000, 0, 22);
   light.position.set(0, 2.4, 0);
@@ -1241,20 +1891,20 @@ function getSurfaceInfo(t, lane) {
   const f = getTrackFrame(t, lane);
   const absLane = Math.abs(lane);
   const offAmount = Math.max(0, absLane - HALF_W);
-  let y = f.center.y + 0.05;
+  const roadY = getTrackProfileY(f.pos.x, f.pos.z, currentStage) + 0.08;
+  const terrainY = getTerrainHeightAt(f.pos.x, f.pos.z, currentStage);
+  let y = roadY;
   let roll = 0;
-  let pitch = -Math.asin(THREE.MathUtils.clamp(f.fullTan.y, -0.5, 0.5));
+  let pitch = -Math.asin(THREE.MathUtils.clamp(f.fullTan.y, -0.65, 0.65));
 
   if (offAmount > 0 && offAmount < EMBANKMENT_W) {
     const blend = offAmount / EMBANKMENT_W;
-    const edgeY = f.center.y + 0.02;
-    y = THREE.MathUtils.lerp(edgeY, GROUND_Y, blend);
-    const slopeDrop = edgeY - GROUND_Y;
+    y = THREE.MathUtils.lerp(roadY, terrainY, blend);
+    const slopeDrop = roadY - terrainY;
     roll = Math.sign(lane) * Math.atan2(slopeDrop, EMBANKMENT_W);
     pitch *= (1 - blend);
   } else if (offAmount >= EMBANKMENT_W) {
-    y = GROUND_Y;
-    pitch = 0;
+    y = terrainY;
     roll = 0;
   }
 
@@ -1268,8 +1918,8 @@ function positionKartObject(kartObj, t, lane, visualSlip, steerAngle, spinDelta 
   kartObj.root.position.copy(f.pos);
   kartObj.root.rotation.order = 'YXZ';
   kartObj.root.rotation.y = Math.atan2(f.tan.x, f.tan.z);
-  kartObj.root.rotation.x = THREE.MathUtils.lerp(kartObj.root.rotation.x, info.pitch, 0.3);
-  kartObj.root.rotation.z = THREE.MathUtils.lerp(kartObj.root.rotation.z, info.roll, 0.3);
+  kartObj.root.rotation.x = THREE.MathUtils.lerp(kartObj.root.rotation.x, info.pitch, 0.35);
+  kartObj.root.rotation.z = THREE.MathUtils.lerp(kartObj.root.rotation.z, info.roll, 0.35);
   kartObj.model.rotation.y = visualSlip;
   kartObj.model.rotation.z = THREE.MathUtils.lerp(kartObj.model.rotation.z, bankAngle, 0.22);
   kartObj.frontPivots.forEach((pv) => (pv.rotation.y = -steerAngle * 0.48));
@@ -1322,6 +1972,86 @@ loadEmbeddedBase64GLBs();
 setPlayerCarModel(selectedCarKey);
 rebuildRivalModels();
 
+/* -------- Seletor de Fase (Deserto / Lua) -------- */
+const dustMat = new THREE.MeshBasicMaterial({ color: 0xaab4c4, transparent: true, opacity: 0.36 });
+
+function applyStage(stage) {
+  currentStage = stage;
+  trackPoints = stageTracks[currentStage];
+  const isMoon = stage === 'moon';
+
+  document.querySelectorAll('.stage-btn').forEach((b) => b.classList.toggle('active', b.dataset.stage === stage));
+  document.getElementById('stage-desc').textContent = isMoon
+    ? 'v28.5.7 — Fase Lua • Via Láctea, cratera integrada e traçado independente'
+    : 'v28.5.7 — Fase Deserto • Dunas altas, cânion e traçado independente';
+
+  if (isMoon) {
+    ground.visible = true;
+    desertGroundMesh.visible = false;
+    scene.background = new THREE.Color(0x091026);
+    scene.fog = new THREE.Fog(0x161d2e, 340, 2000);
+    skyMat.map = moonSkyTexture || milkyWayTex;
+    skyMat.needsUpdate = true;
+    skyDome.visible = true;
+    sunDisc.visible = false;
+    hemiLight.color.setHex(0x88a8e8);
+    hemiLight.groundColor.setHex(0x3b404c);
+    hemiLight.intensity = 1.15;
+    sun.color.setHex(0xeef4ff);
+    sun.intensity = 2.25;
+    camFillLight.color.setHex(0xcfe0ff);
+    camFillLight.intensity = 0.72;
+    dustMat.color.setHex(0xaab4c4);
+    dustMat.opacity = 0.36;
+  } else {
+    ground.visible = false;
+    desertGroundMesh.visible = true;
+    scene.background = new THREE.Color(0xd69658);
+    scene.fog = new THREE.Fog(desertSkyTexture ? 0x7c3318 : 0xcf8c4d, 260, 1700);
+    if (desertSkyTexture) {
+      skyMat.map = desertSkyTexture;
+      skyMat.needsUpdate = true;
+      skyDome.visible = true;
+    } else {
+      skyDome.visible = false;
+    }
+    sunDisc.visible = true;
+    hemiLight.color.setHex(0xfff0d6);
+    hemiLight.groundColor.setHex(0xb07a4a);
+    hemiLight.intensity = 1.25;
+    sun.color.setHex(0xffdca0);
+    sun.intensity = 2.4;
+    camFillLight.color.setHex(0xfff1dc);
+    camFillLight.intensity = 0.85;
+    dustMat.color.setHex(0xd9a76c);
+    dustMat.opacity = 0.42;
+  }
+
+  sandTex = createSandTextures(stage);
+  sandMat.map = sandTex.map; sandMat.bumpMap = sandTex.bump; sandMat.needsUpdate = true;
+  embankmentMat.map = sandTex.map; embankmentMat.bumpMap = sandTex.bump; embankmentMat.needsUpdate = true;
+
+  roadTex = createRoadTextures(stage);
+  roadMat.map = roadTex.map; roadMat.bumpMap = roadTex.bump; roadMat.needsUpdate = true;
+
+  rockTex = createRockTextures(stage);
+  const rockPalette = isMoon ? [0x9aa3b2, 0x7c8594, 0x626b78] : [0xd4956a, 0xc47e4f, 0xa6633b];
+  rockMats.forEach((m, i) => {
+    m.map = rockTex.map; m.bumpMap = rockTex.bump; m.color.setHex(rockPalette[i]); m.needsUpdate = true;
+  });
+
+  rebuildTrackGeometry();
+  rebuildGroundDunes(stage);
+  populateRocks(stage);
+  if (editorMode) rebuildEditorMarkers();
+  positionKartObject(playerKart, p.t || 0.002, p.lane || 0, 0, 0);
+  rivals.forEach((r) => positionKartObject(r.obj, r.t, r.lane, 0, 0));
+}
+
+document.querySelectorAll('.stage-btn').forEach((btn) => {
+  btn.addEventListener('click', () => applyStage(btn.dataset.stage));
+});
+
 /* -------- Miniaturas 3D Giratórias -------- */
 const THUMB_W = 200;
 const THUMB_H = 136;
@@ -1340,22 +2070,17 @@ function createProceduralThumbModel(colorHex, accentHex) {
   const tireSideMat = new THREE.MeshStandardMaterial({ color: 0x0f1216, roughness: 0.9 });
 
   const hull = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.85, 4.4), bodyMat);
-  hull.position.set(0, 0.85, 0);
-  model.add(hull);
+  hull.position.set(0, 0.85, 0); model.add(hull);
   const canopy = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.65, 1.9), canopyMat);
-  canopy.position.set(0, 1.55, -0.2);
-  model.add(canopy);
+  canopy.position.set(0, 1.55, -0.2); model.add(canopy);
   const wing = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.18, 0.7), accentMat);
-  wing.position.set(0, 1.75, -1.9);
-  model.add(wing);
+  wing.position.set(0, 1.75, -1.9); model.add(wing);
 
   for (const s of [-1, 1]) {
     const wf = createPowerslideWheel(0.68, 0.56, s, tireTreadMat, tireSideMat, accentMat, chassisDarkMat, metalMat);
-    wf.position.set(s * 1.45, 0.68, 1.45);
-    model.add(wf);
+    wf.position.set(s * 1.45, 0.68, 1.45); model.add(wf);
     const wr = createPowerslideWheel(0.84, 0.82, s, tireTreadMat, tireSideMat, accentMat, chassisDarkMat, metalMat);
-    wr.position.set(s * 1.58, 0.84, -1.42);
-    model.add(wr);
+    wr.position.set(s * 1.58, 0.84, -1.42); model.add(wr);
   }
   return model;
 }
@@ -1367,9 +2092,7 @@ function initCarThumbnails() {
     thumbRenderer.setClearColor(0x000000, 0);
     thumbRenderer.toneMapping = THREE.ACESFilmicToneMapping;
     thumbRenderer.toneMappingExposure = 1.05;
-  } catch (e) {
-    return;
-  }
+  } catch (e) { return; }
 
   document.querySelectorAll('.car-thumb').forEach((canvasEl, idx) => {
     const carKey = canvasEl.dataset.thumb;
@@ -1383,11 +2106,9 @@ function initCarThumbnails() {
 
     tScene.add(new THREE.HemisphereLight(0xfff1d6, 0x3b2a1a, 1.35));
     const keyLight = new THREE.DirectionalLight(0xffdca0, 2.4);
-    keyLight.position.set(5, 8, 6);
-    tScene.add(keyLight);
+    keyLight.position.set(5, 8, 6); tScene.add(keyLight);
     const rimLight = new THREE.DirectionalLight(0x7dd3fc, 0.95);
-    rimLight.position.set(-5, 4, -5);
-    tScene.add(rimLight);
+    rimLight.position.set(-5, 4, -5); tScene.add(rimLight);
 
     const pivot = new THREE.Group();
     pivot.rotation.y = idx * 0.55;
@@ -1401,15 +2122,11 @@ function initCarThumbnails() {
           const rotY = spec.rotY || 0;
           if (rotY !== 0) glbRoot.rotation.y = rotY;
           const box = new THREE.Box3().setFromObject(glbRoot);
-          const size = new THREE.Vector3();
-          box.getSize(size);
+          const size = new THREE.Vector3(); box.getSize(size);
           glbRoot.scale.setScalar(4.8 / Math.max(size.x, size.y, size.z, 0.001));
           const scaledBox = new THREE.Box3().setFromObject(glbRoot);
-          const center = new THREE.Vector3();
-          scaledBox.getCenter(center);
-          glbRoot.position.x -= center.x;
-          glbRoot.position.z -= center.z;
-          glbRoot.position.y -= scaledBox.min.y;
+          const center = new THREE.Vector3(); scaledBox.getCenter(center);
+          glbRoot.position.x -= center.x; glbRoot.position.z -= center.z; glbRoot.position.y -= scaledBox.min.y;
           pivot.add(glbRoot);
         }, () => pivot.add(createProceduralThumbModel(spec.color, spec.accent)));
       } catch (err) {
@@ -1450,7 +2167,6 @@ const fireMats = [
   new THREE.MeshBasicMaterial({ color: 0xf97316 }),
   new THREE.MeshBasicMaterial({ color: 0xef4444 })
 ];
-const dustMat = new THREE.MeshBasicMaterial({ color: 0xd9a76c, transparent: true, opacity: 0.42 });
 
 function emitDriftSpark(kartObj, mat) {
   for (const side of [-1.45, 1.45]) {
@@ -1480,7 +2196,8 @@ function emitDust(kartObj) {
   const localPos = new THREE.Vector3(side, 0.35, -1.9).applyEuler(kartObj.root.rotation);
   m.position.copy(kartObj.root.position).add(localPos);
   scene.add(m);
-  sparks.push({ mesh: m, life: 0.42, vy: 1.8 + Math.random() * 2.2, isDust: true });
+  const gravFactor = currentStage === 'moon' ? 0.58 : 1.0;
+  sparks.push({ mesh: m, life: currentStage === 'moon' ? 0.54 : 0.42, vy: (1.8 + Math.random() * 2.2) * gravFactor, isDust: true });
 }
 
 function isOverBoostPad(t, lane) {
@@ -1559,17 +2276,17 @@ document.getElementById('ed-del').addEventListener('click', () => {
   trackPoints.pop(); rebuildTrackGeometry(); rebuildEditorMarkers();
 });
 document.getElementById('ed-save').addEventListener('click', () => {
-  try {
-    localStorage.setItem(TRACK_STORAGE_KEY, JSON.stringify(trackPoints.map((v) => ({ x: v.x, y: v.y, z: v.z }))));
-    const btn = document.getElementById('ed-save');
-    btn.textContent = '✅ Salvo!';
-    setTimeout(() => { btn.textContent = '💾 Salvar'; }, 1200);
-  } catch (e) {}
+  const btn = document.getElementById('ed-save');
+  btn.textContent = '✅ Salvo na sessão!';
+  setTimeout(() => { btn.textContent = '💾 Salvar (sessão)'; }, 1200);
 });
 document.getElementById('ed-reset').addEventListener('click', () => {
-  trackPoints = DEFAULT_TRACK_POINTS.map((v) => v.clone());
-  localStorage.removeItem(TRACK_STORAGE_KEY);
-  rebuildTrackGeometry(); rebuildEditorMarkers();
+  stageTracks[currentStage] = getDefaultPointsForStage(currentStage);
+  trackPoints = stageTracks[currentStage];
+  rebuildTrackGeometry();
+  rebuildGroundDunes(currentStage);
+  populateRocks(currentStage);
+  rebuildEditorMarkers();
 });
 
 renderer.domElement.addEventListener('pointerdown', (e) => {
@@ -1689,15 +2406,14 @@ function toMini(x, z) {
 }
 function drawMinimap() {
   mctx.clearRect(0, 0, mini.width, mini.height);
-  mctx.strokeStyle = 'rgba(235, 195, 130, 0.92)';
+  mctx.strokeStyle = currentStage === 'moon' ? 'rgba(186, 204, 232, 0.92)' : 'rgba(235, 195, 130, 0.92)';
   mctx.lineWidth = 10;
   mctx.beginPath();
   miniPts.forEach((pt, i) => {
     const [x, y] = toMini(pt.x, pt.z);
     if (i === 0) mctx.moveTo(x, y); else mctx.lineTo(x, y);
   });
-  mctx.closePath();
-  mctx.stroke();
+  mctx.closePath(); mctx.stroke();
 
   rivals.forEach((r, i) => {
     const f = getTrackFrame(r.t, r.lane);
@@ -1790,8 +2506,7 @@ function animate() {
         });
         playerAura.light.intensity = 8 + Math.sin(elapsed * 36) * 2.5;
       } else {
-        playerAura.group.visible = false;
-        playerAura.light.intensity = 0;
+        playerAura.group.visible = false; playerAura.light.intensity = 0;
       }
 
       if (p.speed > 0.008 && Math.random() < (isOffroad ? 0.65 : 0.42)) emitDust(playerKart);
@@ -1815,14 +2530,14 @@ function animate() {
             if (p.driftTime >= 1.3 && p.turboEnergy >= 32) {
               if (isOverBoostPad(p.t, p.lane)) {
                 p.superBoostTimer = 1.65; p.boostTimer = 1.65; p.speed = maxSuperBoostSpeed; p.turboEnergy -= 32;
-                playBeep(980, 0.14, 0.1); setTimeout(() => playBeep(1240, 0.24, 0.1), 90);
+                playTurboSound(true); playSaiyanSuperBoostSound(); playBeep(980, 0.14, 0.1); setTimeout(() => playBeep(1240, 0.24, 0.1), 90);
               } else {
                 p.boostTimer = 1.35; p.speed = Math.min(maxBoostSpeed, p.speed + 0.011); p.turboEnergy -= 32;
-                playBeep(740, 0.22, 0.09);
+                playTurboSound(false); playBeep(740, 0.22, 0.09);
               }
             } else if (p.driftTime >= 0.55 && p.turboEnergy >= 22) {
               p.boostTimer = 0.75; p.speed = Math.min(maxBoostSpeed, p.speed + 0.007); p.turboEnergy -= 22;
-              playBeep(590, 0.16, 0.08);
+              playTurboSound(false); playBeep(590, 0.16, 0.08);
             }
             if (p.turboEnergy < 22) { p.turboEnergy = Math.max(0, p.turboEnergy); p.energyLocked = true; }
           }
@@ -1867,7 +2582,8 @@ function animate() {
             })
           ].sort((a, b) => b.prog - a.prog);
           const medals = ['🥇 1º', '🥈 2º', '🥉 3º', '4º'];
-          document.getElementById('finish-summary').innerHTML = `Carro: <b>${CAR_SPECS[selectedCarKey].name}</b> &nbsp;•&nbsp; Dificuldade: <b>${diff.label}</b>`;
+          const stageLabel = currentStage === 'moon' ? 'Lua' : 'Deserto';
+          document.getElementById('finish-summary').innerHTML = `Fase: <b>${stageLabel}</b> &nbsp;•&nbsp; Carro: <b>${CAR_SPECS[selectedCarKey].name}</b> &nbsp;•&nbsp; Dificuldade: <b>${diff.label}</b>`;
           document.getElementById('standings').innerHTML =
             `<div class="standing-header"><span>Pos</span><span>Piloto</span><span style="text-align:right">Tempo</span><span style="text-align:right">Melhor</span></div>` +
             all.map((x, idx) =>
@@ -1897,22 +2613,19 @@ function animate() {
       const bankAngle = -p.steer * (p.drifting ? 0.16 : 0.12) * Math.min(1, p.speed / 0.01);
       positionKartObject(playerKart, p.t, p.lane, p.visualSlip, p.steer, p.speed * dt * 420, bankAngle);
 
-      // Colisão do jogador com as rochas do deserto
       const pWorld = playerKart.root.position;
       for (let i = 0; i < rockColliders.length; i++) {
         const rc = rockColliders[i];
-        const dx = pWorld.x - rc.x;
-        const dz = pWorld.z - rc.z;
+        const dx = pWorld.x - rc.x; const dz = pWorld.z - rc.z;
         const minDist = rc.radius + 2.4;
         const distSq = dx * dx + dz * dz;
         if (distSq < minDist * minDist && distSq > 0.0001) {
           const dist = Math.sqrt(distSq);
-          const nx = dx / dist;
-          const nz = dz / dist;
+          const nx = dx / dist; const nz = dz / dist;
           const pushDot = nx * fNow.right.x + nz * fNow.right.z;
           p.lane += (pushDot >= 0 ? 1 : -1) * (minDist - dist + 0.9);
           p.speed *= 0.62;
-          playBeep(120, 0.16, 0.11, 'sawtooth');
+          playCollisionSound(0.95); playBeep(120, 0.16, 0.11, 'sawtooth');
           emitDust(playerKart);
           break;
         }
@@ -1958,17 +2671,15 @@ function animate() {
             playBeep(320, 0.25, 0.1, 'sawtooth');
           } else {
             p.lane += push * 1.1; r.lane -= push * 1.1; p.speed *= 0.94;
-            playBeep(180, 0.1, 0.08, 'sawtooth');
+            playCollisionSound(0.55); playBeep(180, 0.1, 0.08, 'sawtooth');
           }
         }
         positionKartObject(r.obj, r.t, r.lane, 0, 0, rStep * 420);
 
-        // Colisão dos rivais com rochas
         const rWorld = r.obj.root.position;
         for (let i = 0; i < rockColliders.length; i++) {
           const rc = rockColliders[i];
-          const dx = rWorld.x - rc.x;
-          const dz = rWorld.z - rc.z;
+          const dx = rWorld.x - rc.x; const dz = rWorld.z - rc.z;
           const minDist = rc.radius + 2.2;
           if (dx * dx + dz * dz < minDist * minDist) {
             r.lane += (r.lane >= 0 ? -1 : 1) * 1.5;
@@ -1988,7 +2699,8 @@ function animate() {
       elTimer.textContent = '⏱ ' + formatTime(elapsed);
       if (elOffroad) elOffroad.textContent = isOffroad ? '⚠️ FORA DA PISTA (LENTO)' : '';
       elSpeed.innerHTML = `${Math.round((p.speed / maxBaseSpeed) * 185)} <small>KM/H</small>`;
-      updateEngineSound(Math.min(1, p.speed / maxBaseSpeed), p.boostTimer > 0, true);
+      updateEngineSound(p.speed / maxBaseSpeed, (p.boostTimer > 0 || p.superBoostTimer > 0), true);
+      updateSkidSound((p.drifting ? 0.85 : 0) + (isOffroad && p.speed > 0.004 ? 0.65 : 0), isOffroad, true);
       elEnergyBar.style.width = `${Math.round(p.turboEnergy)}%`;
       if (p.energyLocked) {
         elEnergyBar.style.background = 'linear-gradient(90deg, #dc2626, #f87171)';
@@ -2014,7 +2726,7 @@ function animate() {
     }
   }
 
-  if (!started || finished || countdown > 0) updateEngineSound(0, false, false);
+  if (!started || finished || countdown > 0) { updateEngineSound(0, false, false); updateSkidSound(0, false, false); }
   if (editorMode) {
     const panSpeed = editorCamHeight * 0.85 * dt;
     const moveX = (pressed('arrowright', 'd') ? 1 : 0) - (pressed('arrowleft', 'a') ? 1 : 0);
@@ -2040,12 +2752,15 @@ function animate() {
   else if (isBoosting) { camDist = -7.5; camHeight = 3.3; targetFov = 54; }
 
   const camTargetPos = pf.pos.clone().addScaledVector(pf.tan, camDist).add(new THREE.Vector3(0, camHeight, 0));
+  const minCamTerrainY = getTerrainHeightAt(camTargetPos.x, camTargetPos.z, currentStage) + 2.4;
+  if (camTargetPos.y < minCamTerrainY) camTargetPos.y = minCamTerrainY;
   camera.position.lerp(camTargetPos, 0.16);
+  const currentMinCamY = getTerrainHeightAt(camera.position.x, camera.position.z, currentStage) + 2.0;
+  if (camera.position.y < currentMinCamY) camera.position.y = currentMinCamY;
   camera.fov += (targetFov - camera.fov) * 0.12;
   camera.updateProjectionMatrix();
   camera.lookAt(pf.pos.clone().addScaledVector(pf.tan, 12).add(new THREE.Vector3(0, 1.4, 0)));
 
-  // Atualiza a luz de preenchimento traseira junto com a câmera
   camFillLight.position.copy(camera.position).add(new THREE.Vector3(0, 4, 0));
   camFillLight.target.position.copy(pf.pos);
 
